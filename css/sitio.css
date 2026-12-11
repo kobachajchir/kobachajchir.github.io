@@ -433,7 +433,7 @@
     transition: opacity 0.3s ease, background-color 0.3s ease;
   }
   /* Al pasar el mouse se vuelve opaco y gana un fondo para que los nombres se lean sobre cualquier cosa */
-  .riel:is(:hover, :focus-within) {
+  .riel:is(:hover, :focus-within, .riel--abierto) {
     opacity: 1;
     background: color-mix(in srgb, var(--color-fondo) 82%, transparent);
     -webkit-backdrop-filter: blur(12px);
@@ -474,7 +474,16 @@
   .riel a[aria-current="true"] { color: var(--color-texto); }
   .riel a[aria-current="true"] .riel-punto { inline-size: 2.4rem; background: var(--color-acento); }
   /* Los nombres aparecen al pasar el mouse o con el foco; en reposo solo se ven las rayas */
-  .riel:is(:hover, :focus-within) .riel-texto { opacity: 1; translate: 0 0; }
+  .riel:is(:hover, :focus-within, .riel--abierto) .riel-texto { opacity: 1; translate: 0 0; }
+  /* Al dejar la portada los nombres se cierran de abajo hacia arriba, uno tras otro */
+  .riel:not(:hover, :focus-within, .riel--abierto) li .riel-texto { transition-duration: 0.35s, 0.45s; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(2) .riel-texto { transition-delay: 40ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(3) .riel-texto { transition-delay: 80ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(4) .riel-texto { transition-delay: 120ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(5) .riel-texto { transition-delay: 160ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(6) .riel-texto { transition-delay: 200ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(7) .riel-texto { transition-delay: 240ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(8) .riel-texto { transition-delay: 280ms; }
   .riel a:focus-visible { outline-offset: 2px; }
   @media (hover: hover) and (pointer: fine) {
     .riel a:hover { color: var(--color-texto); }

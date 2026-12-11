@@ -240,6 +240,8 @@ const actualizarRiel = () => {
   enlacesRiel.forEach((a, i) => a.setAttribute('aria-current', i === actual ? 'true' : 'false'));
   // La flecha de la sección al frente vuelve a empujar cada vez que se llega
   secciones.forEach((s, i) => s.classList.toggle('pantalla--actual', i === actual));
+  // En la portada el índice queda abierto, con los nombres a la vista; después se cierra solo
+  riel.classList.toggle('riel--abierto', actual === 0);
 };
 
 {
