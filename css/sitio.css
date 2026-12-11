@@ -491,6 +491,14 @@
   }
   .riel-avance { display: none; }
 
+  /* Cerrado, el índice solo responde sobre las rayas: los nombres invisibles y su fondo dejan
+     pasar el mouse, así se puede usar lo que queda debajo (por ejemplo los botones del 3D) */
+  @media (width >= 48rem) {
+    .riel:not(:hover, :focus-within, .riel--abierto) { pointer-events: none; }
+    .riel:not(:hover, :focus-within, .riel--abierto) a { pointer-events: none; }
+    .riel-punto { position: relative; pointer-events: auto; }
+    .riel-punto::before { content: ""; position: absolute; inset: -0.85rem -0.6rem; }
+  }
   /* En el celular va abajo y al centro, en fila y solo con las rayas */
   @media (width < 48rem) {
     .riel {
