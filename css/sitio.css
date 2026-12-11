@@ -607,7 +607,7 @@
   .atajo:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) {
     .atajo:hover { border-color: var(--color-acento); background: color-mix(in srgb, var(--color-acento) 12%, transparent); }
-    .atajo--principal:hover { background: var(--color-acento-claro); color: light-dark(#fff, var(--color-tinta)); }
+    .atajo--principal:hover { background: var(--color-acento-claro); color: var(--color-tinta); }
   }
 
   /* Botón de info y su tarjeta flotante */
@@ -1354,7 +1354,7 @@
   .boton-ia:active { scale: 0.97; }
   .boton-ia:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) {
-    .boton-ia:hover { background: var(--color-acento-claro); color: light-dark(#fff, var(--color-tinta)); }
+    .boton-ia:hover { background: var(--color-acento-claro); color: var(--color-tinta); }
     .boton-ia:hover span { translate: 0.25em 0; }
   }
 
