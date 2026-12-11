@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/tema.css?v=4d1f83cd6b">
-<link rel="stylesheet" href="css/sitio.css?v=4d1f83cd6b">
-<script defer src="js/intro.js?v=4d1f83cd6b"></script>
-<script defer src="js/sitio.js?v=4d1f83cd6b"></script>
+<link rel="stylesheet" href="css/tema.css?v=8cbc8bc007">
+<link rel="stylesheet" href="css/sitio.css?v=8cbc8bc007">
+<script defer src="js/intro.js?v=8cbc8bc007"></script>
+<script defer src="js/sitio.js?v=8cbc8bc007"></script>
 </head>
 <body>
 
@@ -566,35 +566,57 @@
               <p class="rotulo">Ingeniería · 01</p>
               <h3 tabindex="-1">Auto Micro</h3>
               <p>Un auto robot hecho de punta a punta: la placa V2 con dos ESP, diseñada en KiCad, el chasis modelado en Fusion e impreso en 3D, y el firmware.</p>
+              <div class="ficha-bloques">
+                <div><h4>Firmware en C, STM32</h4><p>Escrito en C sobre la HAL de ST, sin Arduino: motores con PID, encoders, seguidor de línea con sensores TCRT5000, equilibrio y estimación del movimiento.</p></div>
+                <div><h4>Pantalla OLED y menús</h4><p>Pantalla SSD1306 con sistema de menús, favoritos, teclado en pantalla y bloqueo, todo manejado desde la placa.</p></div>
+                <div><h4>Sensores</h4><p>IMU MPU-9250 con brújula AK8963: roll, pitch y yaw en vivo, que la web muestra en un modelo 3D.</p></div>
+                <div><h4>Wi-Fi con framework Arduino</h4><p>El ESP-01 está programado con el framework Arduino en PlatformIO y hace de puente entre la web y el microcontrolador.</p></div>
+                <div><h4>Protocolo propio</h4><p>Tramas binarias UNER v2 con checksum que viajan por UART, USB y WebSocket entre el auto, la web y la PC.</p></div>
+                <div><h4>Web y escritorio</h4><p>Web en React para manejarlo y ver la telemetría, y una app de escritorio en Qt conectada por USB.</p></div>
+              </div>
               <ul class="pildoras" aria-label="Qué incluye">
-                <li>Programación ESP</li><li>Programación STM32</li><li>KiCad</li><li>Diseño 3D</li><li>Fusion</li><li>Blender</li><li>Impresión 3D</li>
+                <li>C</li><li>STM32 HAL</li><li>Arduino</li><li>PlatformIO</li><li>OLED SSD1306</li><li>MPU-9250</li><li>KiCad</li><li>Fusion</li><li>Blender</li><li>Impresión 3D</li><li>React</li><li>Qt</li>
               </ul>
               <div class="vistas" role="group" aria-label="Partes del proyecto">
                 <button type="button" data-vista="auto" aria-pressed="true">Auto</button>
                 <button type="button" data-vista="placa" aria-pressed="false">Placa</button>
               </div>
+              <div class="ficha-enlaces"><a class="enlace-proyecto enlace-gh" href="https://github.com/kobachajchir/WebESP01AutoMicro2025" target="_blank" rel="noopener"><svg class="icono-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Código de la web <span aria-hidden="true">↗</span></a></div>
             </article>
 
             <article class="ficha" data-proyecto="robotica2" hidden>
               <p class="rotulo">Ingeniería · 02</p>
               <h3 tabindex="-1">Robótica II</h3>
               <p>Auto con un brazo robótico de seis ejes y pinza, para la materia Robótica II. Modelado en Fusion y animado articulación por articulación.</p>
+              <div class="ficha-bloques">
+                <div><h4>Firmware en C, ATmega2560</h4><p>C99 con avr-libc, sin Arduino: lazo de control cada 10 ms con PID por rueda, cinemática de ruedas mecanum y odometría.</p></div>
+                <div><h4>ESP8266 con framework Arduino</h4><p>Sirve la web desde el propio auto y traduce JSON a tramas binarias. Si se cae el Wi-Fi, el auto frena solo.</p></div>
+                <div><h4>Sensores y navegación</h4><p>Seguidor de línea con 5 sensores IR, radar ultrasónico HC-SR04 sobre un servo, encoders Hall en las cuatro ruedas e ir a un punto (GOTO).</p></div>
+                <div><h4>Pantalla OLED y encoder</h4><p>OLED 128×64 con menús y tablero, manejada con un encoder rotativo: funciona también sin teléfono.</p></div>
+                <div><h4>Web con 3D</h4><p>React y three.js: joystick táctil, mapas, radar, vista 3D del auto y simuladores, sin instalar nada.</p></div>
+              </div>
               <ul class="pildoras" aria-label="Qué incluye">
-                <li>Diseño 3D</li><li>Fusion</li><li>Blender</li><li>Cinemática</li><li>Electrónica</li>
+                <li>C</li><li>ATmega2560</li><li>ESP8266</li><li>Arduino</li><li>PlatformIO</li><li>OLED</li><li>React</li><li>three.js</li><li>Fusion</li><li>Blender</li><li>Cinemática</li><li>KiCad</li>
               </ul>
               <div class="vistas" role="group" aria-label="Partes del proyecto">
                 <button type="button" data-vista="auto" aria-pressed="true">Auto</button>
                 <button type="button" data-vista="brazo" aria-pressed="false">Brazo</button>
                 <button type="button" data-vista="video" data-medio="video-robotica2" aria-pressed="false">Video</button>
               </div>
+              <div class="ficha-enlaces"><a class="enlace-proyecto enlace-gh" href="https://github.com/kobachajchir/AFR2-ProyectoRobotica2" target="_blank" rel="noopener"><svg class="icono-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver en GitHub <span aria-hidden="true">↗</span></a></div>
             </article>
 
             <article class="ficha" data-proyecto="automatizacion" data-medio="ladder" hidden>
               <p class="rotulo">Ingeniería · 03</p>
               <h3 tabindex="-1">Automatización industrial</h3>
-              <p>Proyectos de la materia Automatización Industrial: una casa domótica y procesos automáticos con PLC, programados en Ladder y probados en simulación.</p>
+              <p>Proyectos de la materia Automatización Industrial: una casa domótica y procesos automáticos con PLC Siemens, probados en simulación antes de llevarlos a una planta real.</p>
+              <div class="ficha-bloques">
+                <div><h4>Ladder y SCL</h4><p>Ladder para enclavamientos y secuencias, y SCL (texto estructurado) para los cálculos y la lógica más compleja.</p></div>
+                <div><h4>HMI</h4><p>Pantallas de operador en TIA Portal para manejar el proceso, ver su estado y atender alarmas.</p></div>
+                <div><h4>Conexión con Home I/O</h4><p>El PLC simulado en PLCSIM controla una casa virtual en 3D en Home I/O, como si fuera una instalación real.</p></div>
+              </div>
               <ul class="pildoras" aria-label="Qué incluye">
-                <li>Siemens</li><li>TIA Portal</li><li>HMI</li><li>PLCSIM</li><li>Ladder</li>
+                <li>Siemens</li><li>TIA Portal</li><li>PLCSIM</li><li>Ladder</li><li>SCL</li><li>HMI</li><li>Home I/O</li><li>Domótica</li>
               </ul>
             </article>
 
@@ -612,14 +634,20 @@
                 <li>Tienda online con catálogo por marca, carrito y cupones</li>
                 <li>Usuarios, permisos y auditoría, también en app de escritorio</li>
               </ul>
+              <div class="ficha-bloques">
+                <div><h4>Bot de ventas por WhatsApp</h4><p>Un asistente con IA (Gemini) en la API oficial de WhatsApp: responde consultas, busca la batería justa para cada vehículo, arma presupuestos y links de pago.</p></div>
+                <div><h4>Entiende audios</h4><p>Transcribe las notas de voz y puede contestar con audio, con voz generada por ElevenLabs.</p></div>
+                <div><h4>Dos perfiles</h4><p>Vendedor para los clientes y asistente para el equipo, que lo usa para consultar el sistema desde el teléfono.</p></div>
+                <div><h4>Siempre con una persona cerca</h4><p>Desde el sistema, el equipo toma la conversación o se la devuelve al bot, y ve cuánto consume la IA.</p></div>
+              </div>
               <ul class="pildoras" aria-label="Qué incluye">
-                <li>React</li><li>TypeScript</li><li>Tailwind</li><li>Firebase</li><li>Fastify</li><li>PostgreSQL</li><li>Electron</li>
+                <li>React</li><li>TypeScript</li><li>Tailwind</li><li>Firebase</li><li>Fastify</li><li>PostgreSQL</li><li>Electron</li><li>WhatsApp API</li><li>Gemini</li><li>ElevenLabs</li>
               </ul>
               <div class="vistas" role="group" aria-label="Pantallas del proyecto">
                 <button type="button" data-vista="inicio" data-medio="radal-inicio" aria-pressed="true">Inicio</button>
                 <button type="button" data-vista="marca" data-medio="radal-marca" aria-pressed="false">Marcas</button>
               </div>
-              <a class="enlace-proyecto" href="https://st2026radal.web.app" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a>
+              <div class="ficha-enlaces"><a class="enlace-proyecto" href="https://st2026radal.web.app" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a></div>
             </article>
 
             <article class="ficha" data-proyecto="golf" data-medio="golf-ingreso" hidden>
@@ -639,13 +667,18 @@
               <ul class="pildoras" aria-label="Qué incluye">
                 <li>React</li><li>TypeScript</li><li>Firebase</li><li>Cloud Functions</li><li>Roles y permisos</li>
               </ul>
-              <a class="enlace-proyecto" href="https://webgolfclub.web.app" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a>
+              <div class="ficha-enlaces"><a class="enlace-proyecto" href="https://webgolfclub.web.app" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a><a class="enlace-proyecto enlace-gh" href="https://github.com/kobachajchir/web-golf-palpala" target="_blank" rel="noopener"><svg class="icono-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver en GitHub <span aria-hidden="true">↗</span></a></div>
             </article>
 
             <article class="ficha" data-proyecto="limites" hidden>
               <p class="rotulo">Programación · 07</p>
               <h3 tabindex="-1">Límites IA</h3>
               <p>Widget para Windows 11 que muestra en vivo cuánto queda del uso de Claude, Codex y Gemini, y coordina el trabajo entre agentes. Hacemos widgets y herramientas online como esta.</p>
+              <div class="ficha-bloques">
+                <div><h4>Todos los límites juntos</h4><p>Codex, Claude, Google Antigravity, Copilot y Gemini CLI, más saldos de API, con la cuenta regresiva hasta cada reinicio.</p></div>
+                <div><h4>Píldora y panel</h4><p>Un control flotante que se contrae en un anillo, y un panel con temas claro, oscuro y Windows 11 con transparencia.</p></div>
+                <div><h4>Coordinador de agentes</h4><p>Panel para repartir roles entre agentes y seguir lo que hace cada uno; los agentes también pueden consultar los límites por MCP.</p></div>
+              </div>
               <ul class="pildoras" aria-label="Qué incluye">
                 <li>Python</li><li>Windows 11</li><li>Widgets</li><li>MCP</li><li>Herramientas online</li>
               </ul>
@@ -654,6 +687,7 @@
                 <button type="button" data-vista="coordinador" data-medio="limites-coordinador" aria-pressed="false">Coordinador</button>
                 <button type="button" data-vista="pildora" data-medio="limites-pildora" aria-pressed="false">Píldora</button>
               </div>
+              <div class="ficha-enlaces"><a class="enlace-proyecto enlace-gh" href="https://github.com/kobachajchir/limites-ia" target="_blank" rel="noopener"><svg class="icono-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver en GitHub <span aria-hidden="true">↗</span></a></div>
             </article>
 
             <article class="ficha" data-proyecto="kuka" data-medio="video-kuka" hidden>

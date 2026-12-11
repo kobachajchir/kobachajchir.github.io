@@ -1649,11 +1649,13 @@
   .detalle {
     view-transition-name: detalle;
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
     gap: clamp(1.25rem, 3.5vw, 3.5rem);
   }
   .detalle[hidden] { display: none; }
+  /* Con fichas largas, la imagen o el 3D acompaña mientras se lee */
+  @media (width >= 56rem) { .detalle > .escenario { position: sticky; inset-block-start: 5rem; } }
   .detalle-texto { display: grid; gap: 1rem; align-content: center; }
   .volver {
     justify-self: start;
@@ -1695,6 +1697,18 @@
     border-radius: 2px;
     background: var(--acento-proyecto, var(--color-acento));
   }
+  /* Lo más destacado del proyecto: título corto y una línea, en dos columnas cuando hay lugar */
+  .ficha-bloques {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.8rem 1.25rem;
+  }
+  .ficha-bloques > div { display: block; padding-inline-start: 0.8rem; border-inline-start: 2px solid var(--acento-proyecto, var(--color-acento)); }
+  .ficha-bloques h4 { margin: 0; font-size: 0.9rem; font-weight: 750; line-height: 1.25; }
+  .ficha-bloques p { margin: 0.2rem 0 0; color: var(--color-texto-suave); font-size: 0.85rem; line-height: 1.4; }
+  .ficha-enlaces { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .enlace-gh { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .icono-gh { inline-size: 1.05em; block-size: 1.05em; fill: currentColor; }
   .pildoras { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
   .pildoras li {
     padding: 0.3rem 0.75rem;
