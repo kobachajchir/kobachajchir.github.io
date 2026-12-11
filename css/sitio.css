@@ -1706,6 +1706,8 @@
   .ficha-bloques > div { display: block; padding-inline-start: 0.8rem; border-inline-start: 2px solid var(--acento-proyecto, var(--color-acento)); }
   .ficha-bloques h4 { margin: 0; font-size: 0.9rem; font-weight: 750; line-height: 1.25; }
   .ficha-bloques p { margin: 0.2rem 0 0; color: var(--color-texto-suave); font-size: 0.85rem; line-height: 1.4; }
+  .ficha-bloques > .bloque-destacado { grid-column: 1 / -1; }
+  .bloque-destacado p { color: var(--color-texto); }
   .ficha-enlaces { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .enlace-gh { display: inline-flex; align-items: center; gap: 0.45rem; }
   .icono-gh { inline-size: 1.05em; block-size: 1.05em; fill: currentColor; }

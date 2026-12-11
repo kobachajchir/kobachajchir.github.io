@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/tema.css?v=8cbc8bc007">
-<link rel="stylesheet" href="css/sitio.css?v=8cbc8bc007">
-<script defer src="js/intro.js?v=8cbc8bc007"></script>
-<script defer src="js/sitio.js?v=8cbc8bc007"></script>
+<link rel="stylesheet" href="css/tema.css?v=e334e3f454">
+<link rel="stylesheet" href="css/sitio.css?v=e334e3f454">
+<script defer src="js/intro.js?v=e334e3f454"></script>
+<script defer src="js/sitio.js?v=e334e3f454"></script>
 </head>
 <body>
 
@@ -567,12 +567,12 @@
               <h3 tabindex="-1">Auto Micro</h3>
               <p>Un auto robot hecho de punta a punta: la placa V2 con dos ESP, diseñada en KiCad, el chasis modelado en Fusion e impreso en 3D, y el firmware.</p>
               <div class="ficha-bloques">
-                <div><h4>Firmware en C, STM32</h4><p>Escrito en C sobre la HAL de ST, sin Arduino: motores con PID, encoders, seguidor de línea con sensores TCRT5000, equilibrio y estimación del movimiento.</p></div>
-                <div><h4>Pantalla OLED y menús</h4><p>Pantalla SSD1306 con sistema de menús, favoritos, teclado en pantalla y bloqueo, todo manejado desde la placa.</p></div>
-                <div><h4>Sensores</h4><p>IMU MPU-9250 con brújula AK8963: roll, pitch y yaw en vivo, que la web muestra en un modelo 3D.</p></div>
-                <div><h4>Wi-Fi con framework Arduino</h4><p>El ESP-01 está programado con el framework Arduino en PlatformIO y hace de puente entre la web y el microcontrolador.</p></div>
-                <div><h4>Protocolo propio</h4><p>Tramas binarias UNER v2 con checksum que viajan por UART, USB y WebSocket entre el auto, la web y la PC.</p></div>
-                <div><h4>Web y escritorio</h4><p>Web en React para manejarlo y ver la telemetría, y una app de escritorio en Qt conectada por USB.</p></div>
+                <div class="bloque-destacado"><h4>Tres firmwares en sintonía</h4><p>El auto funciona con tres programas que se hablan todo el tiempo con un protocolo propio (UNER v2, tramas binarias con checksum): el del STM32, el del ESP-01 y la web que vive dentro del ESP. Un registro de contratos compartido mantiene a los tres de acuerdo cada vez que uno cambia.</p></div>
+                <div><h4>1 · STM32 en C</h4><p>Escrito en C sobre la HAL de ST, sin Arduino. Es el que decide: motores con PID, encoders, seguidor de línea con sensores TCRT5000, equilibrio y estimación del movimiento.</p></div>
+                <div><h4>2 · ESP-01 con framework Arduino</h4><p>Programado en PlatformIO. Es el puente Wi-Fi: traduce entre la web (JSON por WebSocket) y el STM32 (tramas UNER por UART), con colas y sesiones.</p></div>
+                <div><h4>3 · Web dentro del ESP</h4><p>Hecha en React y guardada en la memoria del ESP: el propio auto la sirve. Desde el teléfono se maneja el auto y se ve la telemetría en un modelo 3D.</p></div>
+                <div><h4>Pantalla OLED y sensores</h4><p>Pantalla SSD1306 con menús, favoritos, teclado en pantalla y bloqueo. IMU MPU-9250 con brújula AK8963 para roll, pitch y yaw en vivo.</p></div>
+                <div><h4>App de escritorio</h4><p>Una app en Qt habla el mismo protocolo por USB para configurar y probar el auto desde la PC.</p></div>
               </div>
               <ul class="pildoras" aria-label="Qué incluye">
                 <li>C</li><li>STM32 HAL</li><li>Arduino</li><li>PlatformIO</li><li>OLED SSD1306</li><li>MPU-9250</li><li>KiCad</li><li>Fusion</li><li>Blender</li><li>Impresión 3D</li><li>React</li><li>Qt</li>
@@ -667,7 +667,7 @@
               <ul class="pildoras" aria-label="Qué incluye">
                 <li>React</li><li>TypeScript</li><li>Firebase</li><li>Cloud Functions</li><li>Roles y permisos</li>
               </ul>
-              <div class="ficha-enlaces"><a class="enlace-proyecto" href="https://webgolfclub.web.app" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a><a class="enlace-proyecto enlace-gh" href="https://github.com/kobachajchir/web-golf-palpala" target="_blank" rel="noopener"><svg class="icono-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver en GitHub <span aria-hidden="true">↗</span></a></div>
+              <div class="ficha-enlaces"><a class="enlace-proyecto" href="https://webgolfclub.web.app" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a></div>
             </article>
 
             <article class="ficha" data-proyecto="limites" hidden>
