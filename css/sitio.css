@@ -570,7 +570,15 @@
     font-weight: 300;
   }
   .titulos li { padding-inline-start: 1rem; border-inline-start: 2px solid var(--color-acento); }
-  @media (width < 56rem) {
+  /* En la portada el índice está abierto: se le deja lugar a la derecha para que las tarjetas
+     no queden detrás. --riel-reserva = ancho del índice abierto + su margen + un respiro */
+  @media (width >= 64rem) {
+    .portada {
+      --riel-reserva: 15.5rem;
+      padding-inline-end: max(0px, var(--riel-reserva) - clamp(1.25rem, 11vw, 11rem));
+    }
+  }
+  @media (width < 64rem) {
     .portada-grilla { grid-template-columns: 1fr; justify-content: start; gap: 2rem; }
     .tarjetas { order: -1; }
   }
