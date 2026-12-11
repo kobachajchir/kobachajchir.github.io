@@ -735,7 +735,7 @@
   }
   .tarjeta-foto { overflow: hidden; }
   .tarjeta-foto :is(picture, img) { display: block; inline-size: 100%; block-size: 100%; }
-  .tarjeta-foto img { object-fit: cover; object-position: 50% 25%; }
+  .tarjeta-foto img { object-fit: cover; object-position: 50% 50%; }
   /* La de GitHub asoma por atrás, corrida y apenas girada */
   .tarjeta-github {
     z-index: 1;
