@@ -1,23 +1,23 @@
 /* =========================================================
    Tema del portfolio: el único archivo para cambiar colores y fuentes.
-   Los valores son de prueba: la paleta todavía no está definida.
+   Paleta: acento índigo #1A1265 con neutros fríos (claro y oscuro).
    ========================================================= */
 
 :root {
   /* --- Colores base: light-dark(claro, oscuro) ---
      Sigue el modo del sistema; el botón del sol y la luna lo puede fijar (ver más abajo). */
-  --color-fondo: light-dark(#f5efe7, #0b0e16);          /* lienzo del sitio */
-  --color-superficie: light-dark(#fffaf4, #141a26);     /* tarjetas y bloques */
-  --color-texto: light-dark(#1d140e, #fbe7d8);          /* texto principal */
-  --color-texto-suave: light-dark(rgb(29 20 14 / 0.7), rgb(251 231 216 / 0.68));
-  --color-linea: light-dark(rgb(29 20 14 / 0.13), rgb(255 255 255 / 0.1));
+  --color-fondo: light-dark(#f3f3f8, #0a0a15);          /* lienzo del sitio: neutros fríos que acompañan al índigo */
+  --color-superficie: light-dark(#ffffff, #14142a);     /* tarjetas y bloques */
+  --color-texto: light-dark(#15132e, #ecebf9);          /* texto principal */
+  --color-texto-suave: light-dark(rgb(21 19 46 / 0.72), rgb(236 235 249 / 0.7));
+  --color-linea: light-dark(rgb(21 19 46 / 0.12), rgb(255 255 255 / 0.1));
   /* Acento de marca: índigo #1A1265. En oscuro se usa el mismo tono más claro,
      porque el índigo puro casi no se distingue del fondo (contraste 1,2:1). */
   --color-acento: light-dark(#1a1265, #9a93ff);
   --color-acento-claro: light-dark(#2a1f99, #b8b2ff);   /* para texto, íconos y líneas */
   --color-acento-oscuro: light-dark(#120c48, #6f66f0);
-  --color-tinta: light-dark(#ffffff, #0b0e16);          /* texto sobre el acento */
-  --sombra: light-dark(rgb(60 35 20 / 0.16), rgb(0 0 0 / 0.45));
+  --color-tinta: light-dark(#ffffff, #0a0a15);          /* texto sobre el acento */
+  --sombra: light-dark(rgb(26 18 101 / 0.14), rgb(0 0 0 / 0.5));
 
   /* --- Fuentes --- */
   /* Todo el texto del sitio usa la misma fuente que "PORTFOLIO." */
