@@ -191,7 +191,8 @@
     letter-spacing: 0.22em;
     text-transform: uppercase;
     line-height: 1.1;
-    color: var(--color-texto);
+    /* Mismo color que el título: tinta oscura sobre el naranja, en los dos modos */
+    color: var(--color-tinta);
   }
 
   .skip {
