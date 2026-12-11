@@ -365,6 +365,20 @@ function cargar3D() {
   visores.forEach((v) => observador.observe(v));
 }
 
+/* ---------- Entradas de costado ----------
+   Cada .entrar recibe .visto cuando asoma en pantalla y lo pierde cuando sale del todo,
+   así vuelve a entrar la próxima vez. La animación (CSS) corre por tiempo y siempre termina. */
+{
+  const entradas = document.querySelectorAll('.entrar');
+  const aparece = new IntersectionObserver((lista) => {
+    for (const e of lista) if (e.isIntersecting) e.target.classList.add('visto');
+  }, { rootMargin: '0px 0px -8% 0px' });
+  const sale = new IntersectionObserver((lista) => {
+    for (const e of lista) if (!e.isIntersecting) e.target.classList.remove('visto');
+  });
+  entradas.forEach((el) => { aparece.observe(el); sale.observe(el); });
+}
+
 /* ---------- Modo claro y oscuro ----------
    Sin elección sigue al sistema. El botón pasa al modo contrario del que se ve: si ese modo
    es el del sistema, se borra la elección (vuelve a seguirlo); si no, se guarda.

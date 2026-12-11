@@ -961,11 +961,10 @@
   .lab:has([value="inmersiva"]:checked):has([name="tema"]:checked) { --l-fondo: #eef0ff; --l-fondo2: #d9ddff; --l-tinta: #14163a; --l-suave: rgb(20 22 58 / 0.62); --l-acento: #5b4bff; --l-sobre: #fff; }
   .lab:has([value="editorial"]:checked):has([name="tema"]:checked) { --l-fondo: #efe7da; --l-fondo2: #e2d7c4; --l-tinta: #23201b; --l-suave: rgb(35 32 27 / 0.66); --l-acento: #b2452a; --l-sobre: #fff; }
 
-  /* En pantallas angostas la muestra queda fija arriba y los controles pasan por debajo:
-     así se ve el cambio mientras se toca */
+  /* En pantallas angostas: la muestra arriba y los controles justo debajo, sin nada encima */
   @media (width < 60rem) {
-    .lab { --lab-alto: 40svh; grid-template-columns: 1fr; }
-    .lab-ventana { position: sticky; inset-block-start: 4rem; z-index: 2; }
+    .lab { --lab-alto: min(24rem, 52svh); grid-template-columns: 1fr; gap: 1.25rem; }
+    .lab-panel { gap: 0.9rem; }
   }
 
   /* Panel de controles */
@@ -1244,6 +1243,163 @@
   @keyframes lab-sale { to { opacity: 0; translate: 0 -2.5rem; } }
   @keyframes lab-capa { to { translate: 0 calc(var(--prof) * -6rem); } }
   .lab:not(:has([value="parallax"]:checked)) .lab-capas i { transform: none; }
+
+  /* --- Inteligencia artificial ---
+     Texto y servicios a la izquierda; a la derecha, un teléfono con una charla de ejemplo
+     que se escribe sola cada vez que se llega a la sección. Estilo en borrador: --ia-*. */
+  .ia-grilla {
+    --ia-ritmo: 1;               /* multiplica los tiempos de la charla (más alto = más lento) */
+    --ia-alto-chat: 25rem;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  @media (width < 60rem) { .ia-grilla { grid-template-columns: 1fr; } }
+  .ia-texto { display: grid; gap: clamp(1.1rem, 2.5vh, 1.6rem); justify-items: start; }
+  .ia-servicios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; padding: 0; list-style: none; }
+  .ia-servicios li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.8rem;
+    row-gap: 0.25rem;
+    padding: 0.95rem 1rem;
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-linea);
+  }
+  .ia-icono {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    aspect-ratio: 1;
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--color-acento) 16%, transparent);
+    color: var(--color-acento-claro);
+  }
+  .ia-icono svg { inline-size: 1.3rem; block-size: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ia-servicios h3 { font-size: 1rem; font-weight: 750; }
+  .ia-servicios p { color: var(--color-texto-suave); font-size: 0.88rem; line-height: 1.4; }
+  .boton-ia {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.3rem;
+    border-radius: 999px;
+    background: var(--color-acento);
+    color: var(--color-tinta);
+    font-weight: 750;
+    text-decoration: none;
+    scale: 1;
+    transition: scale 0.16s var(--ease-out), background-color 0.2s ease;
+  }
+  .boton-ia span { display: inline-block; translate: 0 0; transition: translate 0.2s var(--ease-out); }
+  .boton-ia:active { scale: 0.97; }
+  .boton-ia:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .boton-ia:hover { background: var(--color-acento-claro); color: light-dark(#fff, var(--color-tinta)); }
+    .boton-ia:hover span { translate: 0.25em 0; }
+  }
+
+  /* El teléfono con la charla */
+  .ia-demo { display: grid; gap: 0.9rem; justify-items: center; margin: 0; }
+  .ia-telefono {
+    inline-size: min(100%, 22rem);
+    overflow: hidden;
+    border-radius: 1.8rem;
+    background: var(--color-superficie);
+    box-shadow: 0 0 0 1px var(--color-linea), 0 0 0 7px color-mix(in srgb, var(--color-texto) 8%, transparent), 0 30px 60px -30px var(--sombra);
+  }
+  .ia-chat-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    border-block-end: 1px solid var(--color-linea);
+  }
+  .ia-chat-cabecera b { display: block; font-size: 0.92rem; }
+  .ia-chat-cabecera small { display: block; color: var(--color-texto-suave); font-size: 0.75rem; }
+  .ia-avatar {
+    display: grid;
+    place-items: center;
+    inline-size: 2.3rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-acento-claro), var(--color-acento));
+    color: var(--color-tinta);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .ia-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-block-size: var(--ia-alto-chat);
+    margin: 0;
+    padding: 1rem 0.85rem 1.2rem;
+    list-style: none;
+    background:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-texto) 7%, transparent) 1px, transparent 0) 0 0 / 14px 14px,
+      color-mix(in srgb, var(--color-fondo) 60%, var(--color-superficie));
+  }
+  .ia-msj {
+    max-inline-size: 84%;
+    padding: 0.55rem 0.8rem;
+    border-radius: 1rem;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .ia-msj--cliente {
+    align-self: flex-end;
+    border-end-end-radius: 0.3rem;
+    background: color-mix(in srgb, var(--color-acento) 24%, var(--color-superficie));
+  }
+  .ia-msj--bot {
+    align-self: flex-start;
+    border-end-start-radius: 0.3rem;
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-linea);
+  }
+  .ia-msj b { color: var(--color-acento-claro); }
+  .ia-consulta {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-acento) 12%, transparent);
+    color: var(--color-acento-claro);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+  .ia-consulta span { inline-size: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+  .ia-demo figcaption { display: grid; gap: 0.5rem; justify-items: center; color: var(--color-texto-suave); font-size: 0.75rem; }
+  .ia-flujo { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; padding: 0; list-style: none; }
+  .ia-flujo li {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-linea);
+    color: var(--color-texto);
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+  .ia-flujo li + li::before { content: "→ "; color: var(--color-acento-claro); }
+
+  /* La charla se escribe sola cuando el teléfono aparece en pantalla (y vuelve a empezar al volver) */
+  @media (prefers-reduced-motion: no-preference) {
+    .con-js .ia :is(.ia-msj, .ia-consulta) { opacity: 0; }
+    :root:not(.con-intro) .ia-demo.visto :is(.ia-msj, .ia-consulta) {
+      animation: ia-llega 0.4s var(--ease-out) calc(var(--t) * var(--ia-ritmo)) both;
+    }
+    :root:not(.con-intro) .ia-demo.visto .ia-msj--cliente { transform-origin: right bottom; }
+    :root:not(.con-intro) .ia-demo.visto .ia-msj--bot { transform-origin: left bottom; }
+    :root:not(.con-intro) .ia-demo.visto .ia-consulta span { animation: ia-latido 0.8s ease-in-out calc(var(--t) * var(--ia-ritmo)) 3; }
+  }
+  @keyframes ia-llega { from { opacity: 0; translate: 0 0.6rem; scale: 0.92; } to { opacity: 1; } }
+  @keyframes ia-latido { 50% { opacity: 0.25; scale: 0.6; } }
 
   /* --- Bloques --- */
   .bloques {
@@ -1756,26 +1912,28 @@
   }
   .acceso-botones .acceso-entrar { background: var(--color-acento); border-color: var(--color-acento); color: var(--color-tinta); font-weight: 700; }
 
-  /* --- Entradas de costado con el scroll ---
-     Cada cosa entra desde el lado de su sección mientras la sección llega,
-     y se va hacia el otro lado cuando la sección se va. Es decorativo: sin soporte, todo queda quieto. */
+  /* --- Entradas de costado ---
+     Cada cosa entra desde el lado de su sección cuando aparece en pantalla (js/sitio.js le pone
+     .visto). Corre por tiempo, así siempre termina aunque el scroll se frene a mitad de camino.
+     Estilo en borrador: se ajusta con --entrar-*. */
+  :root {
+    --entrar-distancia: 2.5rem;
+    --entrar-duracion: 0.55s;
+    --entrar-escalon: 70ms;
+  }
   [data-lado="izq"] { --desde: -1; }
   [data-lado="der"] { --desde: 1; }
   .entrar--opuesto { --desde-propio: -1; }
   @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      .entrar {
-        animation: entrar-costado linear both, salir-costado linear both;
-        animation-timeline: view(), view();
-        animation-range: entry calc(var(--i, 0) * 6%) entry 100%, exit 15% exit 100%;
-      }
+    .con-js .entrar:not(.visto) {
+      opacity: 0;
+      translate: calc(var(--desde, -1) * var(--desde-propio, 1) * var(--entrar-distancia)) 0;
     }
-  }
-  @keyframes entrar-costado {
-    from { opacity: 0; translate: calc(var(--desde, -1) * var(--desde-propio, 1) * 4.5rem) 0; }
-  }
-  @keyframes salir-costado {
-    to { opacity: 0; translate: calc(var(--desde, -1) * var(--desde-propio, 1) * -2.5rem) 0; }
+    .con-js .entrar.visto {
+      transition:
+        opacity var(--entrar-duracion) ease-out calc(var(--i, 0) * var(--entrar-escalon)),
+        translate var(--entrar-duracion) var(--ease-out) calc(var(--i, 0) * var(--entrar-escalon));
+    }
   }
 }
 

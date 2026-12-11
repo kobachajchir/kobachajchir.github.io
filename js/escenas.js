@@ -229,7 +229,7 @@ class Visor {
     const r = this.figura.getBoundingClientRect();
     const alto = Math.max(1, Math.min(r.height, innerHeight));
     const visible = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-    return suave(limitar((visible / alto - 0.3) / 0.65));
+    return suave(limitar((visible / alto - 0.2) / 0.5));
   }
 
   iniciar() {
@@ -269,11 +269,11 @@ function mostrarError(figura) {
 /* ---------- Armado pieza por pieza (auto de Robótica II y placa) ----------
    Estilo en borrador: los tiempos se ajustan acá. */
 const ARMADO = {
-  duracion: 2.6,     // segundos que tarda en armarse entero
-  desarme: 1.2,      // segundos que tarda en desarmarse al irse de la sección
+  duracion: 1.9,     // segundos que tarda en armarse entero
+  desarme: 0.9,      // segundos que tarda en desarmarse al irse de la sección
   tramo: 0.55,       // parte del armado que dura el viaje de cada pieza
   fundido: 0.45,     // parte del viaje de cada pieza en la que aparece (o se va)
-  verAlArmar: 0.8,   // cuánto tiene que verse la figura para que empiece a armarse
+  verAlArmar: 0.6,   // cuánto tiene que verse la figura para que empiece a armarse
   verAlDesarmar: 0.4 // por debajo de esto se desarma
 };
 
