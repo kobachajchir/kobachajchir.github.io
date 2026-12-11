@@ -1,0 +1,62 @@
+/* =========================================================
+   Tema del portfolio: el único archivo para cambiar colores y fuentes.
+   Los valores son de prueba: la paleta todavía no está definida.
+   ========================================================= */
+
+:root {
+  /* --- Colores base: light-dark(claro, oscuro) ---
+     Sigue el modo del sistema; el botón del sol y la luna lo puede fijar (ver más abajo). */
+  --color-fondo: light-dark(#f5efe7, #0b0e16);          /* lienzo del sitio */
+  --color-superficie: light-dark(#fffaf4, #141a26);     /* tarjetas y bloques */
+  --color-texto: light-dark(#1d140e, #fbe7d8);          /* texto principal */
+  --color-texto-suave: light-dark(rgb(29 20 14 / 0.7), rgb(251 231 216 / 0.68));
+  --color-linea: light-dark(rgb(29 20 14 / 0.13), rgb(255 255 255 / 0.1));
+  --color-acento: #e6531f;                              /* acento de marca */
+  --color-acento-claro: light-dark(#b5400c, #ff8a4c);   /* en claro, más oscuro para que se lea como texto */
+  --color-acento-oscuro: light-dark(#a3380a, #c8410f);
+  --color-tinta: #1a120d;          /* texto sobre el acento */
+  --sombra: light-dark(rgb(60 35 20 / 0.16), rgb(0 0 0 / 0.45));
+
+  /* --- Fuentes --- */
+  /* Todo el texto del sitio usa la misma fuente que "PORTFOLIO." */
+  --fuente-texto: "Archivo", system-ui, sans-serif;
+  /* Solo en la intro (texto tipeado y rótulos) */
+  --fuente-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* --- Pesos de la fuente (Archivo es variable: 100 a 900) --- */
+  --peso-titulo: 850;
+  --peso-fino: 200;
+
+  /* --- Forma y movimiento --- */
+  --radio: 4px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Sigue al sistema; el <meta name="color-scheme"> lo fija si la persona eligió otro modo */
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+}
+
+/* --- Tarjeta de GitHub (como la vista previa de un enlace) ---
+   Colores de los lenguajes: los mismos que usa GitHub. */
+:root {
+  --gh-fondo: #ffffff;
+  --gh-texto: #1f2328;
+  --gh-texto-suave: #59636e;
+  --gh-linea: #d1d9e0;
+  --gh-ts: #3178c6;
+  --gh-js: #f1e05a;
+  --gh-cpp: #f34b7d;
+  --gh-c: #555555;
+  --gh-html: #e34c26;
+  --gh-py: #3572a5;
+  --gh-cs: #178600;
+}
+
+/* --- Acento por proyecto ---
+   Cada proyecto puede tener su color: cambiá --acento en su id. */
+#proyecto-1 { --acento: #e6531f; }
+#proyecto-2 { --acento: #4c8dff; }
+#proyecto-3 { --acento: #2fbf8f; }
+#proyecto-4 { --acento: #d9b23a; }

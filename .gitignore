@@ -1,0 +1,10 @@
+# Herramientas y pruebas locales (no van a la página publicada)
+.playwright-mcp/
+graphify-out/
+PERFIL.md
+
+# Restos que el sitio ya no usa
+portfolio-intro/
+modelos/auto-micro.glb
+modelos/auto-robotica2.glb
+modelos/placa-auto-micro.glb

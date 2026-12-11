@@ -1,0 +1,533 @@
+// Comportamiento del sitio: cinta de tecnologías, deslizamiento entre secciones, selector
+// lateral, tarjetas de la portada, proyectos, carga diferida del 3D y easter egg.
+const documento = document.documentElement;
+const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+const limitar = (v, min = 0, max = 1) => Math.min(Math.max(v, min), max);
+const enIntro = () => documento.classList.contains('con-intro');
+
+/* ---------- Cinta de tecnologías ---------- */
+{
+  const cinta = document.getElementById('cinta-tecnologias');
+  const pista = cinta.querySelector('.cinta-pista');
+  const lista = pista.querySelector('.cinta-lista');
+  const pausa = document.querySelector('.pausa');
+  const copiar = () => {
+    const copia = lista.cloneNode(true);
+    copia.removeAttribute('aria-label');
+    copia.setAttribute('aria-hidden', 'true');
+    copia.inert = true;
+    copia.classList.add('cinta-copia');
+    pista.append(copia);
+  };
+  cinta.classList.add('cinta--animada');
+  // La animación corre la mitad de la pista: cada mitad tiene que cubrir la pantalla entera
+  const mitades = Math.max(1, Math.ceil(innerWidth * 1.1 / Math.max(lista.scrollWidth, 1)));
+  for (let i = 1; i < mitades * 2; i++) copiar();
+
+  pausa.addEventListener('click', () => {
+    const pausada = cinta.classList.toggle('cinta--pausada');
+    pausa.textContent = pausada ? 'Reanudar la cinta' : 'Pausar la cinta';
+  });
+  // Con toque: el ícono tocado se estira y muestra el nombre un momento
+  let espera;
+  pista.addEventListener('click', (e) => {
+    const tec = e.target.closest('.tec');
+    if (!tec) return;
+    pista.querySelectorAll('.tec--abierta').forEach((t) => t !== tec && t.classList.remove('tec--abierta'));
+    tec.classList.toggle('tec--abierta');
+    cinta.classList.add('cinta--pausada');
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      tec.classList.remove('tec--abierta');
+      if (pausa.textContent === 'Pausar la cinta') cinta.classList.remove('cinta--pausada');
+    }, 2200);
+  });
+}
+
+/* ---------- Secciones ---------- */
+const riel = document.querySelector('.riel');
+const enlacesRiel = [...riel.querySelectorAll('a')];
+const secciones = enlacesRiel.map((a) => document.querySelector(a.hash));
+const arriba = (el) => el.getBoundingClientRect().top + scrollY;
+const altoVista = () => innerHeight;
+// Lo más abajo que puede quedar la sección i sin mostrar la siguiente
+const finSeccion = (i) => arriba(secciones[i]) + Math.max(0, secciones[i].offsetHeight - altoVista());
+const seccionActual = () => {
+  const y = scrollY + altoVista() / 2;
+  let actual = 0;
+  secciones.forEach((s, i) => { if (arriba(s) <= y) actual = i; });
+  return actual;
+};
+
+/* ---------- Deslizamiento entre secciones ----------
+   Un resorte con amortiguación crítica lleva el scroll hasta la sección: arranca en el acto,
+   frena sin rebotar y se puede redirigir a mitad de camino. Con movimiento reducido
+   (o sin JavaScript) queda el acomodo del navegador. */
+const deslizar = (() => {
+  let objetivo = null;
+  let velocidad = 0;
+  let posicion = 0;
+  let corriendo = false;
+  let ultimo = 0;
+  const rigidez = 85;           // período de ~0,7 s
+  const amortiguacion = 2 * Math.sqrt(rigidez);
+
+  function cuadro(ahora) {
+    if (objetivo === null) { corriendo = false; return; }
+    const dt = Math.min((ahora - ultimo) / 1000, 1 / 30);
+    ultimo = ahora;
+    const aceleracion = rigidez * (objetivo - posicion) - amortiguacion * velocidad;
+    velocidad += aceleracion * dt;
+    posicion += velocidad * dt;
+    if (Math.abs(objetivo - posicion) < 0.5 && Math.abs(velocidad) < 8) {
+      posicion = objetivo;
+      objetivo = null;
+    }
+    scrollTo(0, posicion);
+    requestAnimationFrame(cuadro);
+  }
+
+  return {
+    a(y) {
+      y = limitar(Math.round(y), 0, documento.scrollHeight - altoVista());
+      if (reducido.matches) { scrollTo({ top: y, behavior: 'instant' }); return; }
+      if (objetivo === null) { posicion = scrollY; velocidad = 0; }
+      objetivo = y;
+      if (!corriendo) {
+        corriendo = true;
+        ultimo = performance.now();
+        requestAnimationFrame(cuadro);
+      }
+    },
+    cancelar() { objetivo = null; },
+    get activo() { return objetivo !== null; },
+    get destino() { return objetivo; },
+  };
+})();
+
+function irASeccion(i, { alFinal = false } = {}) {
+  i = limitar(i, 0, secciones.length - 1);
+  deslizar.a(alFinal ? finSeccion(i) : arriba(secciones[i]));
+}
+
+// Se puede deslizar solo con la página libre: sin intro, sin diálogos y sin movimiento reducido
+const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySelector('dialog[open]');
+
+{
+  // Índice de la sección a la que se va (o en la que se está)
+  const indiceBase = () => {
+    if (deslizar.activo) {
+      const d = deslizar.destino;
+      let mejor = 0;
+      secciones.forEach((s, i) => { if (arriba(s) <= d + 2) mejor = i; });
+      return mejor;
+    }
+    return seccionActual();
+  };
+
+  // Rueda y trackpad: un gesto pasa una sección. La inercia del trackpad se ignora
+  // hasta que la rueda queda quieta un momento.
+  let bloqueada = false;
+  let quieta;
+  let acumulado = 0;
+  addEventListener('wheel', (e) => {
+    if (!puedeDeslizar() || e.ctrlKey) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (e.target.closest?.('.info-app')) return;
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? altoVista() : 1);
+    const dir = Math.sign(delta);
+    if (!dir) return;
+    // La página de muestra del laboratorio tiene su propio scroll: baja adentro hasta su borde
+    const interno = e.target.closest?.('.lab-sitio');
+    if (interno && (dir > 0 ? interno.scrollTop + interno.clientHeight < interno.scrollHeight - 1 : interno.scrollTop > 0)) return;
+    const i = indiceBase();
+    // En una sección más alta que la pantalla se baja libre hasta llegar al borde
+    if (!deslizar.activo && secciones[i].offsetHeight > altoVista() + 4) {
+      const r = secciones[i].getBoundingClientRect();
+      if (dir > 0 && r.bottom > altoVista() + 2) { bloqueada = false; return; }
+      if (dir < 0 && r.top < -2) { bloqueada = false; return; }
+    }
+    e.preventDefault();
+    clearTimeout(quieta);
+    quieta = setTimeout(() => { bloqueada = false; acumulado = 0; }, 180);
+    if (bloqueada) return;
+    acumulado += delta;
+    if (Math.abs(acumulado) < 24) return;
+    acumulado = 0;
+    bloqueada = true;
+    const siguiente = i + dir;
+    if (siguiente < 0 || siguiente >= secciones.length) return;
+    // Al subir a una sección alta, se llega a su final
+    irASeccion(siguiente, { alFinal: dir < 0 });
+  }, { passive: false });
+
+  // Teclado: avance de página
+  addEventListener('keydown', (e) => {
+    if (!puedeDeslizar() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], .vistas, .grupos-proyectos, .riel, .lab-sitio, [popover]')) return;
+    const teclas = { PageDown: 1, PageUp: -1, ' ': e.shiftKey ? -1 : 1, Home: 'inicio', End: 'fin' };
+    if (!(e.key in teclas)) return;
+    if (e.key === ' ' && e.target.closest?.('button, a, summary')) return;
+    e.preventDefault();
+    const t = teclas[e.key];
+    if (t === 'inicio') return irASeccion(0);
+    if (t === 'fin') return irASeccion(secciones.length - 1);
+    irASeccion(indiceBase() + t, { alFinal: t < 0 });
+  });
+
+  // Toque, barra de desplazamiento y flechas: al terminar, se acomoda en la sección más cercana
+  let tocando = false;
+  let yInicio = scrollY;
+  addEventListener('touchstart', () => { tocando = true; deslizar.cancelar(); yInicio = scrollY; }, { passive: true });
+  addEventListener('touchend', () => { tocando = false; }, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') deslizar.cancelar(); }, { passive: true });
+
+  function acomodar() {
+    if (!puedeDeslizar() || deslizar.activo || tocando) return;
+    const y = scrollY;
+    const dir = Math.sign(y - yInicio);
+    yInicio = y;
+    // Tramo entre el final de la sección i y el comienzo de la i+1
+    for (let i = 0; i < secciones.length; i++) {
+      const fin = finSeccion(i);
+      const proxima = secciones[i + 1] ? arriba(secciones[i + 1]) : Infinity;
+      if (y < arriba(secciones[i]) - 1) continue;
+      if (y <= fin + 1) return; // adentro de la sección: no hay nada que acomodar
+      if (y < proxima - 1) {
+        const avance = (y - fin) / (proxima - fin);
+        const umbral = dir > 0 ? 0.18 : dir < 0 ? 0.82 : 0.5;
+        deslizar.a(avance > umbral ? proxima : fin);
+        return;
+      }
+    }
+  }
+  let esperaFin;
+  const alTerminar = () => { clearTimeout(esperaFin); acomodar(); };
+  if ('onscrollend' in window) addEventListener('scrollend', alTerminar);
+  else addEventListener('scroll', () => { clearTimeout(esperaFin); esperaFin = setTimeout(acomodar, 140); }, { passive: true });
+
+  // Enlaces internos (riel, flecha de la portada, "ver el proyecto")
+  document.addEventListener('click', (e) => {
+    const enlace = e.target.closest('a[href^="#"]');
+    if (!enlace || enlace.classList.contains('saltar-al-contenido')) return;
+    const destino = document.querySelector(enlace.hash);
+    const i = secciones.indexOf(destino);
+    if (i < 0) return;
+    e.preventDefault();
+    if (enlace.dataset.abrir) window.abrirProyecto?.(enlace.dataset.abrir);
+    if (reducido.matches) destino.scrollIntoView({ behavior: 'instant' });
+    else irASeccion(i);
+    destino.focus({ preventScroll: true });
+  });
+
+  // Al cambiar el tamaño de la ventana, la sección actual vuelve a su lugar
+  let pantallaActual = 0;
+  addEventListener('scrollend', () => { if (!deslizar.activo) pantallaActual = seccionActual(); });
+  let esperaResize;
+  addEventListener('resize', () => {
+    clearTimeout(esperaResize);
+    esperaResize = setTimeout(() => {
+      if (!enIntro()) scrollTo({ top: arriba(secciones[pantallaActual]), behavior: 'instant' });
+      actualizarRiel();
+    }, 120);
+  });
+}
+
+/* ---------- Selector lateral ----------
+   Marca la sección actual. Queda fijo a la derecha. */
+const actualizarRiel = () => {
+  const actual = seccionActual();
+  enlacesRiel.forEach((a, i) => a.setAttribute('aria-current', i === actual ? 'true' : 'false'));
+  // La flecha de la sección al frente vuelve a empujar cada vez que se llega
+  secciones.forEach((s, i) => s.classList.toggle('pantalla--actual', i === actual));
+};
+
+{
+  let pedido = false;
+  addEventListener('scroll', () => {
+    if (pedido) return;
+    pedido = true;
+    requestAnimationFrame(() => { pedido = false; actualizarRiel(); });
+  }, { passive: true });
+  actualizarRiel();
+}
+
+/* ---------- Tarjetas de la portada ---------- */
+{
+  const tarjetas = document.querySelector('.tarjetas');
+  const foto = tarjetas.querySelector('.tarjeta-foto');
+  // Con toque o teclado: tocar la foto la gira y muestra GitHub
+  foto.addEventListener('click', () => {
+    const ver = tarjetas.classList.toggle('ver-github');
+    foto.setAttribute('aria-label', ver ? 'Volver a mostrar mi foto' : 'Mostrar mi tarjeta de GitHub');
+  });
+  // Al sacar el mouse, vuelve la foto
+  tarjetas.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      tarjetas.classList.remove('ver-github');
+      foto.setAttribute('aria-label', 'Mostrar mi tarjeta de GitHub');
+    }
+  });
+}
+
+/* ---------- Proyectos: al elegir uno, el selector sube y se abre abajo ---------- */
+{
+  const seccion = document.getElementById('proyectos');
+  const botones = [...seccion.querySelectorAll('.proyecto')];
+  const detalle = seccion.querySelector('.detalle');
+  const fichas = [...detalle.querySelectorAll('.ficha')];
+  const escenario = detalle.querySelector('.escenario');
+  const medios = [...escenario.querySelectorAll('.medio')];
+  const leyenda = escenario.querySelector('.escenario-leyenda');
+  const leyendas3d = {
+    'automicro:auto': 'Auto Micro armado · arrastrá para girarlo',
+    'automicro:placa': 'Placa V2 con dos ESP · arrastrá para girarla',
+    'robotica2:auto': 'Auto de Robótica II con el brazo · arrastrá para girarlo',
+    'robotica2:brazo': 'El brazo toma la pieza y la deja · arrastrá para girarlo',
+  };
+  let abierto = null;
+
+  // Orden de entrada de las pastillas
+  fichas.forEach((f) => f.querySelectorAll('.pildoras li').forEach((li, n) => li.style.setProperty('--n', n)));
+
+  function mostrarVista(ficha, boton) {
+    ficha.querySelectorAll('.vistas button').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+    const medio = boton?.dataset.medio ?? ficha.dataset.medio ?? null;
+    medios.forEach((m) => { m.hidden = m.dataset.medio !== medio; });
+    escenario.dataset.tipo = medio ? 'medio' : '3d';
+    escenario.dataset.proyecto = ficha.dataset.proyecto;
+    escenario.dataset.vista = boton?.dataset.vista ?? '';
+    leyenda.textContent = medio ? '' : (leyendas3d[`${ficha.dataset.proyecto}:${escenario.dataset.vista}`] ?? '');
+    // Si el 3D todavía no cargó, lo pide
+    if (!medio) cargar3D();
+  }
+
+  function cambiar(id) {
+    abierto = id;
+    seccion.classList.toggle('con-detalle', Boolean(id));
+    detalle.hidden = !id;
+    botones.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.proyecto === id)));
+    fichas.forEach((f) => { f.hidden = f.dataset.proyecto !== id; });
+    if (!id) return;
+    const ficha = fichas.find((f) => f.dataset.proyecto === id);
+    const acento = botones.find((b) => b.dataset.proyecto === id).style.getPropertyValue('--acento');
+    detalle.style.setProperty('--acento-proyecto', acento);
+    mostrarVista(ficha, ficha.querySelector('.vistas button'));
+  }
+
+  function transicion(id, foco) {
+    const actualizar = () => cambiar(id);
+    if (!document.startViewTransition || reducido.matches) {
+      actualizar();
+      foco()?.focus({ preventScroll: true });
+      return;
+    }
+    const t = document.startViewTransition(actualizar);
+    t.finished.finally(() => foco()?.focus({ preventScroll: true }));
+  }
+
+  const tituloDe = (id) => fichas.find((f) => f.dataset.proyecto === id)?.querySelector('h3');
+
+  botones.forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.proyecto;
+    if (id === abierto) return;
+    // Entre proyectos ya abiertos alcanza con cambiar el contenido
+    transicion(id, () => tituloDe(id));
+    // Que la pastilla elegida quede a la vista en la fila
+    requestAnimationFrame(() => b.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' }));
+  }));
+  detalle.querySelector('.volver').addEventListener('click', () => {
+    const previo = abierto;
+    transicion(null, () => botones.find((b) => b.dataset.proyecto === previo));
+  });
+  fichas.forEach((f) => f.querySelectorAll('.vistas button').forEach((b) => b.addEventListener('click', () => mostrarVista(f, b))));
+
+  window.abrirProyecto = (id) => { if (id !== abierto) cambiar(id); };
+}
+
+/* ---------- 3D: se carga cuando falta poco para verlo ---------- */
+let cargarEscenas = null;
+// La misma versión que index.html le puso a este archivo, para no cargar un escenas.js viejo de la caché
+const versionSitio = document.currentScript ? new URL(document.currentScript.src).search : '';
+function cargar3D() {
+  cargarEscenas ??= import(`./escenas.js${versionSitio}`).catch(() => {
+    document.querySelectorAll('.visor-estado').forEach((v) => { v.textContent = 'No se pudo cargar el modelo 3D'; });
+  });
+  return cargarEscenas;
+}
+{
+  const visores = document.querySelectorAll('.visor, .lab-hero');
+  const observador = new IntersectionObserver((entradas) => {
+    if (!entradas.some((e) => e.isIntersecting)) return;
+    observador.disconnect();
+    cargar3D();
+  }, { rootMargin: '100% 0px' });
+  visores.forEach((v) => observador.observe(v));
+}
+
+/* ---------- Modo claro y oscuro ----------
+   Sin elección sigue al sistema. El botón pasa al modo contrario del que se ve: si ese modo
+   es el del sistema, se borra la elección (vuelve a seguirlo); si no, se guarda.
+   El cambio se abre en un círculo desde el botón, con una transición de vista. */
+{
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const boton = document.querySelector('.modo');
+  const sistemaOscuro = matchMedia('(prefers-color-scheme: dark)');
+  const leer = () => { try { return localStorage.getItem('modo-color'); } catch { return null; } };
+  const visible = () => {
+    const guardado = leer();
+    if (guardado === 'light' || guardado === 'dark') return guardado;
+    return sistemaOscuro.matches ? 'dark' : 'light';
+  };
+  const aplicar = (modo) => {
+    const delSistema = sistemaOscuro.matches ? 'dark' : 'light';
+    try {
+      if (modo === delSistema) localStorage.removeItem('modo-color');
+      else localStorage.setItem('modo-color', modo);
+    } catch {}
+    meta.content = modo === delSistema ? 'light dark' : modo;
+  };
+
+  boton?.addEventListener('click', () => {
+    const destino = visible() === 'dark' ? 'light' : 'dark';
+    if (!document.startViewTransition || reducido.matches) { aplicar(destino); return; }
+    const r = boton.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.documentElement.classList.add('cambiando-modo');
+    const transicion = document.startViewTransition(() => aplicar(destino));
+    transicion.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => {});
+    transicion.finished.finally(() => document.documentElement.classList.remove('cambiando-modo'));
+  });
+
+  // Si se cambia en otra pestaña, esta también
+  addEventListener('storage', (e) => { if (e.key === 'modo-color') meta.content = e.newValue ?? 'light dark'; });
+}
+
+/* ---------- Páginas web: laboratorio ----------
+   El estilo, los efectos y el tema los resuelve el CSS con :has(). Acá van el parallax
+   con el mouse y el juego de las seis cosas para descubrir. */
+{
+  const lab = document.querySelector('.lab');
+  if (lab) {
+    const ventana = lab.querySelector('.lab-ventana');
+    const sitio = lab.querySelector('.lab-sitio');
+    const cuenta = lab.querySelector('.lab-cuenta');
+    const premio = lab.querySelector('.lab-premio');
+    const logros = [...lab.querySelectorAll('[data-logro]')];
+    const vistos = new Set([lab.querySelector('[name="estilo"]:checked')?.value]);
+    const apagados = new Set();
+
+    const lograr = (id) => {
+      const li = logros.find((l) => l.dataset.logro === id);
+      if (!li || li.classList.contains('hecho')) return;
+      li.classList.add('hecho');
+      const hechos = logros.filter((l) => l.classList.contains('hecho')).length;
+      cuenta.value = String(hechos);
+      if (hechos === logros.length) premio.hidden = false;
+    };
+
+    lab.addEventListener('change', (e) => {
+      const campo = e.target;
+      if (campo.name === 'estilo') { vistos.add(campo.value); if (vistos.size >= 4) lograr('estilos'); }
+      if (campo.name === 'tema') lograr('tema');
+      if (campo.name === 'efecto') {
+        if (!campo.checked) apagados.add(campo.value);
+        else if (apagados.has(campo.value)) lograr('efecto');
+      }
+    });
+    sitio.addEventListener('scroll', () => { if (sitio.scrollTop > sitio.clientHeight * 0.6) lograr('scroll'); }, { passive: true });
+
+    // Girar el 3D: arrastrar un poco sobre el objeto
+    const lienzo = lab.querySelector('.lab-3d');
+    let inicio = null;
+    lienzo.addEventListener('pointerdown', (e) => { inicio = { x: e.clientX, y: e.clientY }; });
+    lienzo.addEventListener('pointermove', (e) => {
+      if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 30) { lograr('girar'); inicio = null; }
+    });
+    addEventListener('pointerup', () => { inicio = null; });
+
+    // Parallax con el mouse: las capas siguen al puntero con un poco de retraso
+    const conParallax = () => Boolean(lab.querySelector('[value="parallax"]:checked'));
+    let objetivo = { x: 0, y: 0 };
+    let actual = { x: 0, y: 0 };
+    let recorrido = 0;
+    let corriendo = false;
+    const paso = () => {
+      actual.x += (objetivo.x - actual.x) * 0.12;
+      actual.y += (objetivo.y - actual.y) * 0.12;
+      ventana.style.setProperty('--px', actual.x.toFixed(3));
+      ventana.style.setProperty('--py', actual.y.toFixed(3));
+      corriendo = Math.abs(objetivo.x - actual.x) + Math.abs(objetivo.y - actual.y) > 0.002;
+      if (corriendo) requestAnimationFrame(paso);
+    };
+    const mover = (x, y) => {
+      objetivo = { x, y };
+      if (!corriendo) { corriendo = true; requestAnimationFrame(paso); }
+    };
+    ventana.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || reducido.matches || !conParallax()) return;
+      const r = ventana.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      recorrido += Math.hypot(x - objetivo.x, y - objetivo.y);
+      if (recorrido > 1.5) lograr('parallax');
+      mover(x, y);
+    });
+    ventana.addEventListener('pointerleave', () => mover(0, 0));
+    // En pantallas táctiles el parallax se descubre bajando por la muestra
+    sitio.addEventListener('scroll', () => { if (conParallax() && matchMedia('(pointer: coarse)').matches && sitio.scrollTop > 40) lograr('parallax'); }, { passive: true });
+  }
+}
+
+/* ---------- Easter egg: código Konami con la info de la app abierta ---------- */
+{
+  const info = document.getElementById('info-app');
+  const acceso = document.getElementById('acceso');
+  const clave = document.getElementById('acceso-clave');
+  const error = document.getElementById('acceso-error');
+  // Solo se guarda el hash SHA-256 de la credencial
+  const HASH = '4cf4c840b8e4bdb745f158a1077f0ad9e01b39848a06cb957fa5bca0473b0c8c';
+  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let paso = 0;
+
+  document.addEventListener('keydown', (e) => {
+    if (!info.matches(':popover-open')) { paso = 0; return; }
+    const tecla = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    paso = tecla === konami[paso] ? paso + 1 : (tecla === konami[0] ? 1 : 0);
+    if (paso === konami.length) {
+      paso = 0;
+      info.hidePopover();
+      error.textContent = '';
+      clave.value = '';
+      acceso.showModal();
+    }
+  });
+
+  async function sha256(texto) {
+    const datos = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+    return [...new Uint8Array(datos)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Enter o "Entrar" aceptan; "Cancelar" o Escape cierran. El modo desarrollador vive solo
+  // en memoria: al recargar la página se pierde y hay que volver a identificarse.
+  acceso.querySelector('.acceso-cancelar').addEventListener('click', () => acceso.close());
+  acceso.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await sha256(clave.value.trim()) !== HASH) {
+      error.textContent = 'Credencial incorrecta.';
+      clave.select();
+      return;
+    }
+    acceso.close();
+    documento.classList.add('modo-dev');
+    document.querySelector('.insignia-dev').hidden = false;
+    window.reproducirIntro?.('dev');
+  });
+}
