@@ -783,7 +783,7 @@
      Estilo en borrador: se ajusta solo con estas variables. */
   .bajar {
     --bajar-tamano: 28px;           /* tamaño de la flecha */
-    --bajar-texto: 0.68rem;         /* tamaño del rótulo */
+    --bajar-texto: 0.72rem;         /* tamaño del rótulo */
     --bajar-color: var(--color-texto-suave);
     --bajar-color-activo: var(--color-acento-claro);
     --bajar-margen: 1.5rem;         /* distancia al borde de abajo */
@@ -936,6 +936,7 @@
     /* Minimalista, oscuro */
     --l-fondo: #15171c; --l-fondo2: #1e2128; --l-tinta: #f1efe9; --l-suave: rgb(241 239 233 / 0.62);
     --l-acento: #ff6a3d; --l-fuente: var(--fuente-texto); --l-peso: 300; --l-mayus: none; --l-radio: 999px; --l-ancho: -0.02em;
+    --l-sobre: #1a120d;   /* texto sobre el acento: oscuro, salvo donde el blanco contrasta más */
 
     display: grid;
     grid-template-columns: 1fr minmax(17rem, 22rem);
@@ -957,8 +958,8 @@
   /* Tema claro: mismos estilos, colores dados vuelta */
   .lab:has([name="tema"]:checked) { --l-fondo: #f4f1ec; --l-fondo2: #e7e2da; --l-tinta: #16171b; --l-suave: rgb(22 23 27 / 0.62); --l-acento: #e4501f; }
   .lab:has([value="audaz"]:checked):has([name="tema"]:checked) { --l-fondo: #ffe9dc; --l-fondo2: #ff4d1a; --l-tinta: #1a0d08; --l-suave: rgb(26 13 8 / 0.7); --l-acento: #e63c0a; }
-  .lab:has([value="inmersiva"]:checked):has([name="tema"]:checked) { --l-fondo: #eef0ff; --l-fondo2: #d9ddff; --l-tinta: #14163a; --l-suave: rgb(20 22 58 / 0.62); --l-acento: #5b4bff; }
-  .lab:has([value="editorial"]:checked):has([name="tema"]:checked) { --l-fondo: #efe7da; --l-fondo2: #e2d7c4; --l-tinta: #23201b; --l-suave: rgb(35 32 27 / 0.66); --l-acento: #b2452a; }
+  .lab:has([value="inmersiva"]:checked):has([name="tema"]:checked) { --l-fondo: #eef0ff; --l-fondo2: #d9ddff; --l-tinta: #14163a; --l-suave: rgb(20 22 58 / 0.62); --l-acento: #5b4bff; --l-sobre: #fff; }
+  .lab:has([value="editorial"]:checked):has([name="tema"]:checked) { --l-fondo: #efe7da; --l-fondo2: #e2d7c4; --l-tinta: #23201b; --l-suave: rgb(35 32 27 / 0.66); --l-acento: #b2452a; --l-sobre: #fff; }
 
   /* En pantallas angostas la muestra queda fija arriba y los controles pasan por debajo:
      así se ve el cambio mientras se toca */
@@ -1135,7 +1136,7 @@
     padding: 0.55rem 1.1rem;
     border-radius: var(--l-radio);
     background: var(--l-acento);
-    color: #fff;
+    color: var(--l-sobre);
     font-family: var(--fuente-texto);
     font-size: 0.85rem;
     font-weight: 700;
