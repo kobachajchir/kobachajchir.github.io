@@ -152,8 +152,9 @@
             </span>
           </a>
           <button class="tarjeta tarjeta-foto" type="button" aria-label="Mostrar mi tarjeta de GitHub">
-            <!-- [completar] Poner la foto de Koba: <picture><source srcset="img/koba.webp" type="image/webp"><img src="img/koba.jpg" alt="Koba Chajchir" width="…" height="…"></picture> (los estilos ya están en .tarjeta-foto img) -->
-            <span>Tu foto</span>
+            <!-- Foto de Koba presentando su proyecto de Robótica II. Es la imagen más grande de la portada (candidata a LCP): prioridad alta.
+                 El alt va vacío porque el botón ya tiene su nombre en aria-label. -->
+            <picture><source srcset="img/koba.webp" type="image/webp"><img src="img/koba.jpg" alt="" width="640" height="800" fetchpriority="high" decoding="async"></picture>
           </button>
         </div>
       </div>
