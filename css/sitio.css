@@ -120,7 +120,9 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: radial-gradient(ellipse at 30% 30%, var(--naranja-claro), var(--naranja) 55%, var(--color-acento-oscuro));
+    /* Naranjas fijos en los dos modos: el más oscuro (#e6531f) todavía da 4,95:1 con la tinta,
+       así el 2026, el nombre y las etiquetas se leen en toda la pantalla */
+    background: radial-gradient(ellipse at 30% 30%, #ff8a4c, #f26a32 55%, #e6531f);
     color: var(--color-tinta);
   }
 
@@ -140,7 +142,6 @@
     font: 500 0.7rem/1 var(--fuente-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    opacity: 0.75;
   }
   .label--tl { inset-block-start: 0.35rem; inset-inline-start: 2rem; }
   .label--br { inset-block-end: 0.35rem; inset-inline-end: 2rem; }
