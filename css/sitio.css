@@ -575,6 +575,33 @@
     .tarjetas { order: -1; }
   }
 
+  /* Accesos rápidos de la portada: currículum y contacto */
+  .atajos { display: inline-flex; flex-wrap: wrap; gap: 0.45rem; }
+  .atajo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.25rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--color-linea);
+    border-radius: 999px;
+    color: var(--color-texto);
+    font-size: 0.82rem;
+    font-weight: 650;
+    text-decoration: none;
+    scale: 1;
+    transition: border-color 0.15s ease, background-color 0.15s ease, scale 0.16s var(--ease-out);
+  }
+  .atajo[hidden] { display: none; }
+  .atajo svg { inline-size: 1.05rem; block-size: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .atajo--principal { border-color: var(--color-acento); background: var(--color-acento); color: var(--color-tinta); }
+  .atajo:active { scale: 0.97; }
+  .atajo:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .atajo:hover { border-color: var(--color-acento); background: color-mix(in srgb, var(--color-acento) 12%, transparent); }
+    .atajo--principal:hover { background: var(--color-acento-claro); color: light-dark(#fff, var(--color-tinta)); }
+  }
+
   /* Botón de info y su tarjeta flotante */
   .info {
     position: relative;
