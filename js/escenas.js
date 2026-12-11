@@ -138,7 +138,7 @@ class Visor {
     this.renderer.toneMappingExposure = 1.05;
     this.escena = new THREE.Scene();
 
-    // Luces de estudio: ambiente suave, luz principal apenas cálida, contraluz fría y un toque del acento índigo
+    // Luces de estudio: ambiente suave, luz principal cálida, contraluz fría y un toque del acento
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.escena.environmentIntensity = 0.7;
@@ -146,9 +146,9 @@ class Visor {
     principal.position.set(3.5, 5, 4);
     const contraluz = new THREE.DirectionalLight(0xa9c4ff, 2.2);
     contraluz.position.set(-4, 3, -4.5);
-    const acento = new THREE.DirectionalLight(0x8f86ff, 1.1);
+    const acento = new THREE.DirectionalLight(0xff7a3d, 1.1);
     acento.position.set(4.5, 0.6, -3);
-    const relleno = new THREE.HemisphereLight(0xffffff, 0x12102a, 0.45);
+    const relleno = new THREE.HemisphereLight(0xffffff, 0x1a120d, 0.45);
     this.escena.add(principal, contraluz, acento, relleno);
 
     this.camara = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
