@@ -475,7 +475,7 @@
     translate: 0.4rem 0;
     transition: opacity 0.2s ease, translate 0.3s var(--ease-out);
   }
-  .riel-num { font-family: var(--fuente-mono); font-weight: 500; opacity: 0.7; margin-inline-end: 0.35rem; }
+  .riel-num { font-family: var(--fuente-mono); font-weight: 500; margin-inline-end: 0.35rem; }
   .riel a[aria-current="true"] { color: var(--color-texto); }
   .riel a[aria-current="true"] .riel-punto { inline-size: 2.4rem; background: var(--color-acento); }
   /* Los nombres aparecen al pasar el mouse o con el foco; en reposo solo se ven las rayas */
@@ -994,9 +994,11 @@
     --lab-alto: clamp(20rem, 54svh, 32rem);   /* alto de la ventana */
     --lab-cambio: 0.45s;                       /* transición de colores al cambiar */
     /* Minimalista, oscuro */
-    --l-fondo: #15171c; --l-fondo2: #1e2128; --l-tinta: #f1efe9; --l-suave: rgb(241 239 233 / 0.62);
+    --l-fondo: #15171c; --l-fondo2: #1e2128; --l-tinta: #f1efe9; --l-suave: rgb(241 239 233 / 0.76);
     --l-acento: #ff6a3d; --l-fuente: var(--fuente-texto); --l-peso: 300; --l-mayus: none; --l-radio: 999px; --l-ancho: -0.02em;
     --l-sobre: #1a120d;   /* texto sobre el acento: oscuro, salvo donde el blanco contrasta más */
+    /* Acento para texto chico: el del estilo mezclado con su tinta, para llegar a 4,5:1 sobre sus fondos */
+    --l-acento-texto: color-mix(in oklab, var(--l-acento) 55%, var(--l-tinta));
 
     display: grid;
     grid-template-columns: 1fr minmax(17rem, 22rem);
@@ -1004,22 +1006,22 @@
     align-items: start;
   }
   .lab:has([value="audaz"]:checked) {
-    --l-fondo: #1a0d08; --l-fondo2: #ff4d1a; --l-tinta: #fff1e8; --l-suave: rgb(255 241 232 / 0.7);
+    --l-fondo: #1a0d08; --l-fondo2: #ff4d1a; --l-tinta: #fff1e8; --l-suave: rgb(255 241 232 / 0.76);
     --l-acento: #ff4d1a; --l-peso: 900; --l-mayus: uppercase; --l-radio: 0; --l-ancho: -0.04em;
   }
   .lab:has([value="inmersiva"]:checked) {
-    --l-fondo: #05070f; --l-fondo2: #111530; --l-tinta: #e8ebff; --l-suave: rgb(232 235 255 / 0.6);
-    --l-acento: #7b6cff; --l-peso: 650; --l-radio: 14px; --l-ancho: -0.01em;
+    --l-fondo: #05070f; --l-fondo2: #111530; --l-tinta: #e8ebff; --l-suave: rgb(232 235 255 / 0.76);
+    --l-acento: #8c80ff; --l-peso: 650; --l-radio: 14px; --l-ancho: -0.01em;
   }
   .lab:has([value="editorial"]:checked) {
-    --l-fondo: #1d1a16; --l-fondo2: #2a251f; --l-tinta: #efe7da; --l-suave: rgb(239 231 218 / 0.65);
-    --l-acento: #d2553a; --l-fuente: Georgia, "Times New Roman", serif; --l-peso: 400; --l-radio: 2px; --l-ancho: -0.01em;
+    --l-fondo: #1d1a16; --l-fondo2: #2a251f; --l-tinta: #efe7da; --l-suave: rgb(239 231 218 / 0.76);
+    --l-acento: #e0694b; --l-fuente: Georgia, "Times New Roman", serif; --l-peso: 400; --l-radio: 2px; --l-ancho: -0.01em;
   }
   /* Tema claro: mismos estilos, colores dados vuelta */
-  .lab:has([name="tema"]:checked) { --l-fondo: #f4f1ec; --l-fondo2: #e7e2da; --l-tinta: #16171b; --l-suave: rgb(22 23 27 / 0.62); --l-acento: #e4501f; }
-  .lab:has([value="audaz"]:checked):has([name="tema"]:checked) { --l-fondo: #ffe9dc; --l-fondo2: #ff4d1a; --l-tinta: #1a0d08; --l-suave: rgb(26 13 8 / 0.7); --l-acento: #e63c0a; }
-  .lab:has([value="inmersiva"]:checked):has([name="tema"]:checked) { --l-fondo: #eef0ff; --l-fondo2: #d9ddff; --l-tinta: #14163a; --l-suave: rgb(20 22 58 / 0.62); --l-acento: #5b4bff; --l-sobre: #fff; }
-  .lab:has([value="editorial"]:checked):has([name="tema"]:checked) { --l-fondo: #efe7da; --l-fondo2: #e2d7c4; --l-tinta: #23201b; --l-suave: rgb(35 32 27 / 0.66); --l-acento: #b2452a; --l-sobre: #fff; }
+  .lab:has([name="tema"]:checked) { --l-fondo: #f4f1ec; --l-fondo2: #e7e2da; --l-tinta: #16171b; --l-suave: rgb(22 23 27 / 0.76); --l-acento: #e4501f; }
+  .lab:has([value="audaz"]:checked):has([name="tema"]:checked) { --l-fondo: #ffe9dc; --l-fondo2: #ff4d1a; --l-tinta: #1a0d08; --l-suave: rgb(26 13 8 / 0.76); --l-acento: #e63c0a; }
+  .lab:has([value="inmersiva"]:checked):has([name="tema"]:checked) { --l-fondo: #eef0ff; --l-fondo2: #d9ddff; --l-tinta: #14163a; --l-suave: rgb(20 22 58 / 0.76); --l-acento: #5b4bff; --l-sobre: #fff; }
+  .lab:has([value="editorial"]:checked):has([name="tema"]:checked) { --l-fondo: #efe7da; --l-fondo2: #e2d7c4; --l-tinta: #23201b; --l-suave: rgb(35 32 27 / 0.76); --l-acento: #b2452a; --l-sobre: #fff; }
 
   /* En pantallas angostas: la muestra arriba y los controles justo debajo, sin nada encima */
   @media (width < 60rem) {
@@ -1110,7 +1112,7 @@
     font-size: 0.76rem;
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
-  .lab-logros li.hecho { border: 1px solid transparent; background: color-mix(in srgb, var(--color-acento) 18%, transparent); color: var(--color-acento-claro); }
+  .lab-logros li.hecho { border: 1px solid transparent; background: color-mix(in srgb, var(--color-acento) 18%, transparent); color: color-mix(in oklab, var(--color-acento-claro) 75%, var(--color-texto)); }
   .lab-logros li.hecho::before { content: "✓ "; }
   .lab-premio { color: var(--color-texto) !important; font-weight: 650; }
   .lab-premio a { color: var(--color-acento-claro); }
@@ -1175,7 +1177,7 @@
     overflow: clip;
   }
   .lab-hero-texto { position: relative; z-index: 2; display: grid; justify-items: start; gap: 0.9rem; max-inline-size: 58%; }
-  .lab-marca { font-family: var(--fuente-texto); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--l-acento); }
+  .lab-marca { font-family: var(--fuente-texto); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--l-acento-texto); }
   .lab-hero h3 {
     font-family: var(--l-fuente);
     font-size: clamp(1.9rem, 4.2vw, 3.6rem);
@@ -1253,9 +1255,9 @@
     transition: background-color var(--lab-cambio) ease, border-radius var(--lab-cambio) ease;
   }
   .lab:has([value="audaz"]:checked) .lab-tarjetas li { color: #1a0d08; }
-  .lab-tarjetas b { font-family: var(--fuente-texto); color: var(--l-acento); }
-  .lab:has([value="audaz"]:checked) .lab-tarjetas b { color: #fff; }
-  .lab-cinta { overflow: clip; padding-block: 1.4rem; white-space: nowrap; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: var(--l-peso); text-transform: var(--l-mayus); color: var(--l-acento); }
+  .lab-tarjetas b { font-family: var(--fuente-texto); color: var(--l-acento-texto); }
+  .lab:has([value="audaz"]:checked) .lab-tarjetas b { color: #1a0d08; }
+  .lab-cinta { overflow: clip; padding-block: 1.4rem; white-space: nowrap; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: var(--l-peso); text-transform: var(--l-mayus); color: var(--l-acento-texto); }
   .lab-cinta span { display: inline-block; translate: 0 0; }
   .lab-cierre { display: grid; justify-items: center; gap: 0.9rem; padding: 3rem 1rem 3.5rem; text-align: center; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: var(--l-peso); }
   @media (width < 40rem) {
@@ -1431,7 +1433,7 @@
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-acento) 12%, transparent);
-    color: var(--color-acento-claro);
+    color: color-mix(in oklab, var(--color-acento-claro) 85%, var(--color-texto));
     font-size: 0.75rem;
     font-weight: 650;
   }
@@ -1626,7 +1628,9 @@
     .proyecto { min-block-size: 8.5rem; }
   }
   .proyecto:active { scale: 0.98; }
-  .proyecto-num { font-family: var(--fuente-mono); font-size: 0.75rem; color: var(--acento); }
+  /* El color del proyecto mezclado con el del texto: se oscurece en claro y se aclara en oscuro,
+     así el número llega a 4,5:1 sin perder el tono de cada proyecto */
+  .proyecto-num { font-family: var(--fuente-mono); font-size: 0.75rem; color: color-mix(in oklab, var(--acento) 55%, var(--color-texto)); }
   .proyecto-titulo { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
   .proyecto-resumen { color: var(--color-texto-suave); font-size: 0.9rem; }
   .proyecto-tipo { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-texto-suave); }
