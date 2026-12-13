@@ -476,6 +476,10 @@
     transition: opacity 0.2s ease, translate 0.3s var(--ease-out);
   }
   .riel-num { font-family: var(--fuente-mono); font-weight: 500; margin-inline-end: 0.35rem; }
+  /* Los números salen de un contador: al ocultar las secciones del otro perfil se renumeran solos */
+  .riel-lista { counter-reset: riel -1; }
+  .riel-lista > li { counter-increment: riel; }
+  .riel-num::before { content: counter(riel, decimal-leading-zero); }
   .riel a[aria-current="true"] { color: var(--color-texto); }
   .riel a[aria-current="true"] .riel-punto { inline-size: 2.4rem; background: var(--color-acento); }
   /* Los nombres aparecen al pasar el mouse o con el foco; en reposo solo se ven las rayas */
@@ -489,6 +493,7 @@
   .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(6) .riel-texto { transition-delay: 200ms; }
   .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(7) .riel-texto { transition-delay: 240ms; }
   .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(8) .riel-texto { transition-delay: 280ms; }
+  .riel:not(:hover, :focus-within, .riel--abierto) li:nth-last-child(9) .riel-texto { transition-delay: 320ms; }
   .riel a:focus-visible { outline-offset: 2px; }
   @media (hover: hover) and (pointer: fine) {
     .riel a:hover { color: var(--color-texto); }
@@ -2020,3 +2025,162 @@
 
 /* Las entradas de costado no deben generar scroll horizontal */
 @layer sitio { .pagina { overflow-x: clip; } }
+
+/* --- Perfil: programador o ingeniería ---
+   Una pastilla grande con dos pastillas adentro. La elegida queda debajo de la pastilla de
+   color, que se desliza de un lado al otro. Con :has() el CSS oculta todo lo marcado con
+   data-solo del otro perfil; js/sitio.js solo guarda la elección y reacomoda la navegación.
+   Sin :has() se ve todo, que también sirve. */
+@property --perfil-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff7a3d;
+}
+@layer sitio {
+  .pagina:has(#perfil-prog:checked) [data-solo="ing"],
+  .pagina:has(#perfil-ing:checked) [data-solo="prog"] { display: none; }
+
+  /* Números de sección: también por contador (la portada es la 00) */
+  #contenido { counter-reset: seccion -1; }
+  #contenido > .pantalla { counter-increment: seccion; }
+  .num-seccion::before { content: counter(seccion, decimal-leading-zero); }
+
+  .perfil {
+    /* Naranja claro para el programador y azul de plano para ingeniería: los dos llevan
+       texto oscuro encima con contraste de sobra */
+    --perfil-color: #ff7a3d;
+    isolation: isolate;
+    overflow: clip;
+    transition: --perfil-color 0.6s ease;
+  }
+  .perfil:has(#perfil-ing:checked) { --perfil-color: #4c8dff; }
+
+  .perfil-fondo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(55% 45% at 50% 62%, color-mix(in srgb, var(--perfil-color) 20%, transparent), transparent 72%);
+  }
+  .perfil-fondo canvas { display: block; inline-size: 100%; block-size: 100%; opacity: 0; }
+
+  .perfil-cuerpo {
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.5rem, 4.5vh, 3rem);
+    text-align: center;
+  }
+  .perfil .encabezado { justify-items: center; }
+  .perfil h2 { max-inline-size: 20ch; text-wrap: balance; }
+  .perfil h2 .punto { color: light-dark(color-mix(in oklab, var(--perfil-color) 72%, black), var(--perfil-color)); }
+  .perfil .bajada { max-inline-size: 44ch; text-wrap: pretty; }
+
+  .perfil-selector {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    inline-size: min(100%, 48rem);
+    margin: 0;
+    padding: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--perfil-color) 40%, var(--color-linea));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-superficie) 80%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1.5rem 4rem -1.5rem color-mix(in srgb, var(--perfil-color) 55%, transparent), 0 0.5rem 1.5rem -1rem var(--sombra);
+  }
+  .perfil-pastilla {
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: 0.5rem;
+    inline-size: calc(50% - 0.5rem);
+    border-radius: 999px;
+    background: var(--perfil-color);
+    box-shadow: 0 0.6rem 1.6rem -0.6rem color-mix(in srgb, var(--perfil-color) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.35);
+    transition: translate 0.55s var(--ease-out);
+  }
+  .perfil-selector:has(#perfil-ing:checked) .perfil-pastilla { translate: 100% 0; }
+
+  .perfil-opcion {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "icono nombre" "icono detalle";
+    align-items: center;
+    column-gap: clamp(0.7rem, 1.6vw, 1.1rem);
+    padding: clamp(0.9rem, 2.4vw, 1.5rem) clamp(1.1rem, 3vw, 2.1rem);
+    border-radius: 999px;
+    color: var(--color-texto-suave);
+    text-align: start;
+    cursor: pointer;
+    transition: color 0.3s ease, scale 0.16s var(--ease-out);
+  }
+  .perfil-opcion:active { scale: 0.98; }
+  .perfil-opcion:has(:checked) { color: var(--color-tinta); }
+  /* El radio queda encima de toda la opción: sigue siendo el control real (teclado, lectores) */
+  .perfil-opcion input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .perfil-opcion:has(:focus-visible) { outline: 2px solid var(--color-texto); outline-offset: 4px; }
+  .perfil-icono {
+    grid-area: icono;
+    inline-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .perfil-nombre {
+    grid-area: nombre;
+    font-size: clamp(1.15rem, 0.6rem + 1.8vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .perfil-detalle { grid-area: detalle; font-size: 0.82rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .perfil-opcion:not(:has(:checked)):hover { color: var(--color-texto); }
+  }
+  /* En pantallas angostas cada pastilla apila ícono, nombre y detalle */
+  @media (width < 36rem) {
+    .perfil-selector { border-radius: 2.2rem; }
+    .perfil-pastilla { border-radius: 1.8rem; }
+    .perfil-opcion {
+      grid-template-columns: 1fr;
+      grid-template-areas: "icono" "nombre" "detalle";
+      justify-items: center;
+      row-gap: 0.3rem;
+      padding: 1rem 0.6rem;
+      border-radius: 1.8rem;
+      text-align: center;
+    }
+  }
+
+  .perfil-recorrido {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--color-texto-suave);
+  }
+  .perfil-recorrido li { display: flex; align-items: center; gap: 0.5rem; }
+  .perfil-recorrido li::before {
+    content: "";
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    background: var(--perfil-color);
+  }
+}

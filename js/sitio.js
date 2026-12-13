@@ -20,9 +20,15 @@ const enIntro = () => documento.classList.contains('con-intro');
     pista.append(copia);
   };
   cinta.classList.add('cinta--animada');
-  // La animación corre la mitad de la pista: cada mitad tiene que cubrir la pantalla entera
-  const mitades = Math.max(1, Math.ceil(innerWidth * 1.1 / Math.max(lista.scrollWidth, 1)));
-  for (let i = 1; i < mitades * 2; i++) copiar();
+  // La animación corre la mitad de la pista: cada mitad tiene que cubrir la pantalla entera.
+  // Se rearma al cambiar de perfil, porque cada perfil muestra otras tecnologías.
+  const armar = () => {
+    pista.querySelectorAll('.cinta-copia').forEach((c) => c.remove());
+    const mitades = Math.max(1, Math.ceil(innerWidth * 1.1 / Math.max(lista.scrollWidth, 1)));
+    for (let i = 1; i < mitades * 2; i++) copiar();
+  };
+  armar();
+  document.addEventListener('perfil', armar);
 
   pausa.addEventListener('click', () => {
     const pausada = cinta.classList.toggle('cinta--pausada');
@@ -46,8 +52,17 @@ const enIntro = () => documento.classList.contains('con-intro');
 
 /* ---------- Secciones ---------- */
 const riel = document.querySelector('.riel');
-const enlacesRiel = [...riel.querySelectorAll('a')];
-const secciones = enlacesRiel.map((a) => document.querySelector(a.hash));
+const todosLosEnlaces = [...riel.querySelectorAll('a')];
+// Solo cuentan las secciones del perfil elegido: las otras están ocultas
+let enlacesRiel = [];
+let secciones = [];
+function medirSecciones() {
+  enlacesRiel = todosLosEnlaces.filter((a) => document.querySelector(a.hash)?.getClientRects().length);
+  secciones = enlacesRiel.map((a) => document.querySelector(a.hash));
+  // Las secciones visibles se alternan de lado para entrar desde uno y otro costado
+  secciones.forEach((s, i) => { s.dataset.lado = i % 2 ? 'izq' : 'der'; });
+}
+medirSecciones();
 const arriba = (el) => el.getBoundingClientRect().top + scrollY;
 const altoVista = () => innerHeight;
 // Lo más abajo que puede quedar la sección i sin mostrar la siguiente
@@ -237,7 +252,7 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
    Marca la sección actual. Queda fijo a la derecha. */
 const actualizarRiel = () => {
   const actual = seccionActual();
-  enlacesRiel.forEach((a, i) => a.setAttribute('aria-current', i === actual ? 'true' : 'false'));
+  todosLosEnlaces.forEach((a) => a.setAttribute('aria-current', a === enlacesRiel[actual] ? 'true' : 'false'));
   // La flecha de la sección al frente vuelve a empujar cada vez que se llega
   secciones.forEach((s, i) => s.classList.toggle('pantalla--actual', i === actual));
   // En la portada el índice queda abierto, con los nombres a la vista; después se cierra solo
@@ -252,6 +267,37 @@ const actualizarRiel = () => {
     requestAnimationFrame(() => { pedido = false; actualizarRiel(); });
   }, { passive: true });
   actualizarRiel();
+}
+
+/* ---------- Perfil: programador o ingeniería ----------
+   El CSS oculta lo del otro perfil con :has(); acá se guarda la elección y se avisa al resto
+   (secciones, cinta, riel, proyectos) con el evento "perfil". */
+{
+  const radios = [...document.querySelectorAll('[name="perfil"]')];
+  const elegir = (valor) => {
+    const radio = radios.find((r) => r.value === valor);
+    if (radio && !radio.checked) radio.checked = true;
+  };
+  const avisar = () => {
+    medirSecciones();
+    // Un proyecto abierto del otro perfil se cierra
+    const abierto = document.querySelector('#detalle:not([hidden]) .ficha:not([hidden])');
+    const boton = abierto && document.querySelector(`.proyecto[data-proyecto="${abierto.dataset.proyecto}"]`);
+    if (boton && !boton.getClientRects().length) document.querySelector('#detalle .volver')?.click();
+    document.dispatchEvent(new Event('perfil'));
+    actualizarRiel();
+  };
+  try { elegir(localStorage.getItem('perfil')); } catch {}
+  // Un enlace directo a una sección del otro perfil cambia de perfil
+  const destino = location.hash && document.querySelector(location.hash)?.closest('[data-solo]');
+  if (destino) elegir(destino.dataset.solo);
+  medirSecciones();
+  for (const r of radios) {
+    r.addEventListener('change', () => {
+      try { localStorage.setItem('perfil', r.value); } catch {}
+      avisar();
+    });
+  }
 }
 
 /* ---------- Tarjetas de la portada ---------- */
@@ -358,7 +404,7 @@ function cargar3D() {
   return cargarEscenas;
 }
 {
-  const visores = document.querySelectorAll('.visor, .lab-hero');
+  const visores = document.querySelectorAll('.visor, .lab-hero, .perfil-fondo');
   const observador = new IntersectionObserver((entradas) => {
     if (!entradas.some((e) => e.isIntersecting)) return;
     observador.disconnect();

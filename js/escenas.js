@@ -640,7 +640,172 @@ async function escenaLab(figura) {
   };
 }
 
-const escenas = { robotica2: escenaRobotica, placa: escenaPlaca, proyectos: escenaProyectos, lab: escenaLab };
+/* ---------- Perfil: objetos que flotan detrás del selector ----------
+   Programador: ventanas, signos de código y anillos. Ingeniería: engranajes, tuercas,
+   tornillos y chips. Al cambiar de perfil, los de un grupo se achican girando y entran los
+   del otro, uno tras otro. Quedan a los costados para no tapar el texto. */
+function engranaje(dientes = 10, radio = 0.5, alto = 0.1) {
+  const forma = new THREE.Shape();
+  const interior = radio * 0.82;
+  for (let i = 0; i < dientes * 4; i++) {
+    const a = (i / (dientes * 4)) * Math.PI * 2;
+    const r = i % 4 < 2 ? radio : interior;
+    forma[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const agujero = new THREE.Path().absarc(0, 0, radio * 0.3, 0, Math.PI * 2, true);
+  forma.holes.push(agujero);
+  return new THREE.ExtrudeGeometry(forma, { depth: alto * 2, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 6 }).center();
+}
+function tuerca(radio = 0.32) {
+  const forma = new THREE.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    forma[i ? 'lineTo' : 'moveTo'](Math.cos(a) * radio, Math.sin(a) * radio);
+  }
+  forma.holes.push(new THREE.Path().absarc(0, 0, radio * 0.5, 0, Math.PI * 2, true));
+  return new THREE.ExtrudeGeometry(forma, { depth: radio * 0.6, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 16 }).center();
+}
+
+function formasDelPerfil() {
+  const material = (extra = {}) => new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.1, clearcoat: 0.7, clearcoatRoughness: 0.2, ...extra });
+  const pieza = (geometria, extra) => new THREE.Mesh(geometria, material(extra));
+
+  // Programador
+  const ventana = () => {
+    const g = new THREE.Group();
+    g.add(pieza(new THREE.BoxGeometry(1.1, 0.78, 0.06)));
+    const barra = pieza(new THREE.BoxGeometry(1.1, 0.12, 0.1), { roughness: 0.6 });
+    barra.position.y = 0.33;
+    g.add(barra);
+    for (let i = 0; i < 3; i++) {
+      const linea = pieza(new THREE.BoxGeometry(0.5 - i * 0.12, 0.05, 0.1), { roughness: 0.6 });
+      linea.position.set(-0.22 + i * 0.06, 0.12 - i * 0.14, 0.03);
+      g.add(linea);
+    }
+    return g;
+  };
+  const signo = (lado) => {
+    const g = new THREE.Group();
+    for (const s of [1, -1]) {
+      const brazo = pieza(new THREE.BoxGeometry(0.42, 0.1, 0.1));
+      brazo.position.set(lado * 0.12, s * 0.14, 0);
+      brazo.rotation.z = lado * s * 0.75;
+      g.add(brazo);
+    }
+    return g;
+  };
+  const barra = () => { const m = pieza(new THREE.BoxGeometry(0.1, 0.7, 0.1)); m.rotation.z = -0.35; return m; };
+  const prog = [
+    ventana(), signo(-1), signo(1), barra(),
+    pieza(new THREE.TorusGeometry(0.32, 0.08, 20, 48)),
+    pieza(new THREE.BoxGeometry(0.46, 0.46, 0.46)),
+    ventana(), pieza(new THREE.IcosahedronGeometry(0.32, 0), { flatShading: true }),
+  ];
+
+  // Ingeniería
+  const tornillo = () => {
+    const g = new THREE.Group();
+    const cabeza = pieza(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 6));
+    cabeza.position.y = 0.3;
+    const vastago = pieza(new THREE.CylinderGeometry(0.09, 0.09, 0.62, 20), { metalness: 0.5 });
+    g.add(cabeza, vastago);
+    return g;
+  };
+  const chip = () => {
+    const g = new THREE.Group();
+    g.add(pieza(new THREE.BoxGeometry(0.7, 0.7, 0.12), { roughness: 0.5 }));
+    for (let i = 0; i < 4; i++) {
+      for (const s of [1, -1]) {
+        const pata = pieza(new THREE.BoxGeometry(0.16, 0.06, 0.04), { metalness: 0.6 });
+        pata.position.set(s * 0.43, -0.24 + i * 0.16, 0);
+        const otra = pata.clone();
+        otra.rotation.z = Math.PI / 2;
+        otra.position.set(-0.24 + i * 0.16, s * 0.43, 0);
+        g.add(pata, otra);
+      }
+    }
+    return g;
+  };
+  const ing = [
+    pieza(engranaje(12, 0.55)), pieza(tuerca()), tornillo(), chip(),
+    pieza(engranaje(8, 0.36)), pieza(tuerca(0.24)), tornillo(), pieza(engranaje(16, 0.7, 0.08)),
+  ];
+  return { prog, ing };
+}
+
+// Dónde va cada objeto, en fracciones de la pantalla (-1 a 1). Los del centro van lejos y arriba o abajo.
+const LUGARES = [
+  [-0.82, 0.55, -0.5], [0.8, 0.62, -1], [-0.66, -0.5, 0], [0.86, -0.42, -0.4],
+  [-0.94, 0.02, -1.6], [0.6, 0.05, -2.2], [-0.32, 0.82, -2.4], [0.36, -0.86, -1.8],
+];
+
+async function escenaPerfil(figura) {
+  const seccion = figura.closest('.perfil');
+  const visor = new Visor(figura, { distancia: 11, alturaCamara: 0 });
+  // Es un fondo: menos resolución alcanza y ahorra trabajo
+  visor.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const formas = formasDelPerfil();
+  const todos = [];
+  for (const [perfil, lista] of Object.entries(formas)) {
+    lista.forEach((objeto, i) => {
+      const [u, v, z] = LUGARES[i % LUGARES.length];
+      objeto.userData = { perfil, u, v, z, fase: azar(i + (perfil === 'ing' ? 40 : 0)) * Math.PI * 2, escala: 0, retraso: i * 0.06, eje: new THREE.Vector3(azar(i * 3 + 1) - 0.5, azar(i * 7 + 2) - 0.5, 0.3).normalize() };
+      objeto.rotation.set(azar(i + 5) * 3, azar(i + 9) * 3, 0);
+      objeto.scale.setScalar(0.001);
+      visor.pivote.add(objeto);
+      todos.push(objeto);
+    });
+  }
+
+  const elegido = () => seccion.querySelector('[name="perfil"]:checked')?.value ?? 'prog';
+  const color = new THREE.Color();
+  const destino = new THREE.Color();
+  const leerColor = () => destino.setStyle(getComputedStyle(seccion).getPropertyValue('--perfil-color').trim() || '#ff7a3d', THREE.SRGBColorSpace);
+  leerColor();
+  color.copy(destino);
+  // El color del CSS cambia con una transición: se lee cuando termina
+  seccion.addEventListener('transitionend', (e) => { if (e.target === seccion) leerColor(); });
+
+  let perfil = elegido();
+  let desdeCambio = 0;
+  figura.classList.add('cargado');
+
+  visor.actualizar = (ahora, dt) => {
+    const nuevo = elegido();
+    if (nuevo !== perfil) { perfil = nuevo; desdeCambio = 0; }
+    desdeCambio += dt;
+    color.lerp(destino, reducido.matches ? 1 : 1 - Math.exp(-dt * 4));
+
+    // Tamaño de la pantalla a la distancia de la cámara, para ubicar los objetos en sus costados
+    const alto = 2 * Math.tan(THREE.MathUtils.degToRad(visor.camara.fov / 2)) * visor.camara.position.z;
+    const ancho = alto * visor.camara.aspect;
+    const angosta = visor.camara.aspect < 1;
+    const t = ahora / 1000;
+
+    for (const o of todos) {
+      const d = o.userData;
+      const entra = d.perfil === perfil;
+      const objetivo = entra && desdeCambio > (entra ? 0.25 + d.retraso : 0) ? 1 : 0;
+      d.escala = reducido.matches ? objetivo : mezclar(d.escala, objetivo, 1 - Math.exp(-dt * (objetivo ? 5 : 9)));
+      o.visible = d.escala > 0.01;
+      if (!o.visible) continue;
+      const lejos = 1 - d.z / 6;
+      // En el celular los objetos van arriba y abajo del texto, no a los costados
+      const x = (angosta ? d.u * 0.8 : d.u) * (ancho / 2) * lejos;
+      const y = (angosta ? Math.sign(d.v || 1) * (0.62 + Math.abs(d.v) * 0.3) : d.v) * (alto / 2) * lejos;
+      const flota = reducido.matches ? 0 : Math.sin(t * 0.6 + d.fase) * 0.12;
+      o.position.set(x, y + flota, d.z);
+      o.scale.setScalar(d.escala * (angosta ? 0.75 : 1));
+      if (!reducido.matches) {
+        o.rotateOnAxis(d.eje, dt * (0.25 + (1 - d.escala) * 6));
+      }
+      o.traverse((m) => m.material?.color.copy(color));
+    }
+    visor.pivote.rotation.set(visor.giro.x * 0.2, visor.giro.y * 0.2, 0);
+  };
+}
+
+const escenas = { robotica2: escenaRobotica, placa: escenaPlaca, proyectos: escenaProyectos, lab: escenaLab, perfil: escenaPerfil };
 for (const figura of document.querySelectorAll('[data-escena]')) {
   escenas[figura.dataset.escena]?.(figura).catch((e) => {
     console.error(e);
