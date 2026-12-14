@@ -31,22 +31,34 @@ const enIntro = () => documento.classList.contains('con-intro');
   document.addEventListener('perfil', armar);
 
   /* La cinta es un carril con scroll: avanza sola y además se puede deslizar a mano
-     (dedo, trackpad o arrastrando con el mouse). Mientras alguien la mueve, el avance solo espera. */
-  let pausadaPorBoton = false;
-  let tocadaHasta = 0;
+     (dedo, trackpad o arrastrando con el mouse). Si la persona la mueve o abre un nombre,
+     queda en pausa y el botón pasa a "Reanudar"; al reanudar se cierran los nombres. */
+  let pausada = false;
   let posicion = 0;
-  const mitad = () => pista.scrollWidth / 2;
-  const tocar = (ms = 1500) => { tocadaHasta = performance.now() + ms; };
-  // Solo se queda quieta con el botón, mientras alguien la mueve o con un nombre abierto
-  const quieta = () => pausadaPorBoton || reducido.matches || performance.now() < tocadaHasta
-    || cinta.classList.contains('cinta--pausada');
   let puesto = 0;
+  const mitad = () => pista.scrollWidth / 2;
+  const rotularPausa = () => {
+    pausa.classList.toggle('pausa--detenida', pausada);
+    pausa.querySelector('.pausa-texto').textContent = pausada ? 'Reanudar la cinta' : 'Pausar la cinta';
+  };
+  const detener = () => {
+    if (pausada) return;
+    pausada = true;
+    rotularPausa();
+  };
+  const reanudar = () => {
+    pausada = false;
+    pista.querySelectorAll('.tec--abierta').forEach((t) => t.classList.remove('tec--abierta'));
+    rotularPausa();
+  };
+  pausa.addEventListener('click', () => (pausada ? reanudar() : detener()));
+
   let previo = performance.now();
   const avanzar = (ahora) => {
     const dt = Math.min(ahora - previo, 50);
     previo = ahora;
     // Misma velocidad que tenía la animación: media pista cada 70 s
-    if (!quieta() && !document.hidden) {
+    if (!pausada && !reducido.matches && !document.hidden) {
       posicion += mitad() / 70000 * dt;
       cinta.scrollLeft = posicion;
       // El navegador redondea el scroll a píxeles: se guarda lo que quedó para no confundirlo con la persona
@@ -55,17 +67,27 @@ const enIntro = () => documento.classList.contains('con-intro');
     requestAnimationFrame(avanzar);
   };
   requestAnimationFrame(avanzar);
-  // Vuelta sin cortes: la pista está duplicada, así que saltar media pista no se nota
   cinta.addEventListener('scroll', () => {
-    // Si lo movió la persona, el avance espera un momento y sigue desde donde la dejó
-    if (Math.abs(cinta.scrollLeft - puesto) > 1) tocar();
+    // Un scroll que no puso el código lo hizo la persona: la cinta se pausa
+    if (Math.abs(cinta.scrollLeft - puesto) > 1) detener();
+    // Vuelta sin cortes: la pista está duplicada, así que saltar media pista no se nota
     const m = mitad();
     if (cinta.scrollLeft >= m) cinta.scrollLeft -= m;
     else if (cinta.scrollLeft < 1) cinta.scrollLeft += m;
     posicion = puesto = cinta.scrollLeft;
   }, { passive: true });
-  cinta.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) tocar(); }, { passive: true });
-  cinta.addEventListener('touchstart', () => tocar(4000), { passive: true });
+  // El gesto de la persona pausa en el acto, antes de que el avance automático lo pise
+  cinta.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) detener(); }, { passive: true });
+  let toque = null;
+  cinta.addEventListener('touchstart', (e) => { toque = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  cinta.addEventListener('touchmove', (e) => {
+    if (!toque) return;
+    const dx = Math.abs(e.touches[0].clientX - toque.x);
+    if (dx > 6 && dx > Math.abs(e.touches[0].clientY - toque.y)) { detener(); toque = null; }
+  }, { passive: true });
+  // Al cambiar de perfil se rearma la pista: el salto de scroll no es de la persona
+  document.addEventListener('perfil', () => { posicion = puesto = cinta.scrollLeft; });
+
   // Con el mouse se arrastra con la mano; un clic corto sigue abriendo el nombre del ícono
   let agarre = null;
   let arrastrada = false;
@@ -78,37 +100,21 @@ const enIntro = () => documento.classList.contains('con-intro');
     if (!agarre || e.pointerId !== agarre.id) return;
     const dx = e.clientX - agarre.x;
     if (!arrastrada && Math.abs(dx) < 5) return;
-    if (!arrastrada) { arrastrada = true; cinta.setPointerCapture(e.pointerId); cinta.classList.add('cinta--arrastrando'); }
+    if (!arrastrada) { arrastrada = true; detener(); cinta.setPointerCapture(e.pointerId); cinta.classList.add('cinta--arrastrando'); }
     cinta.scrollLeft = agarre.inicio - dx;
-    tocar();
   });
   const soltarCinta = () => { agarre = null; cinta.classList.remove('cinta--arrastrando'); };
   cinta.addEventListener('pointerup', soltarCinta);
   cinta.addEventListener('lostpointercapture', soltarCinta);
   cinta.addEventListener('dragstart', (e) => e.preventDefault());
 
-  const rotularPausa = () => {
-    pausa.classList.toggle('pausa--detenida', pausadaPorBoton);
-    pausa.querySelector('.pausa-texto').textContent = pausadaPorBoton ? 'Reanudar la cinta' : 'Pausar la cinta';
-  };
-  pausa.addEventListener('click', () => {
-    pausadaPorBoton = !pausadaPorBoton;
-    cinta.classList.toggle('cinta--pausada', pausadaPorBoton);
-    rotularPausa();
-  });
-  // Con toque: el ícono tocado se estira y muestra el nombre un momento
-  let espera;
+  // Tocar un ícono lo estira con su nombre y pausa la cinta hasta que se reanude
   pista.addEventListener('click', (e) => {
     const tec = e.target.closest('.tec');
     if (!tec || arrastrada) return;
     pista.querySelectorAll('.tec--abierta').forEach((t) => t !== tec && t.classList.remove('tec--abierta'));
     tec.classList.toggle('tec--abierta');
-    cinta.classList.add('cinta--pausada');
-    clearTimeout(espera);
-    espera = setTimeout(() => {
-      tec.classList.remove('tec--abierta');
-      if (!pausadaPorBoton) cinta.classList.remove('cinta--pausada');
-    }, 2200);
+    detener();
   });
 }
 
@@ -416,7 +422,47 @@ const actualizarRiel = () => {
   tarjetas.addEventListener('pointerup', soltar);
   tarjetas.addEventListener('pointercancel', soltar);
   tarjetas.addEventListener('lostpointercapture', soltar);
-  tarjetas.querySelector('.tarjeta-github').addEventListener('click', (e) => { if (recienArrastrada) e.preventDefault(); });
+  // GitHub abre su enlace solo cuando está adelante; si está atrás, tocarla la trae al frente
+  tarjetas.querySelector('.tarjeta-github').addEventListener('click', (e) => {
+    if (recienArrastrada) { e.preventDefault(); return; }
+    if (!tarjetas.classList.contains('ver-github')) {
+      e.preventDefault();
+      tarjetas.classList.add('ver-github');
+      rotular();
+    }
+  });
+
+  /* Scroll de costado (dos dedos en el trackpad o rueda lateral): la de adelante se corre con
+     el gesto y, pasado el umbral, cambia. Un gesto cambia una sola vez. */
+  let lateral = 0;
+  let usado = false;
+  let quieto;
+  tarjetas.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    // Que el gesto no navegue hacia atrás ni mueva la página
+    e.preventDefault();
+    clearTimeout(quieto);
+    quieto = setTimeout(() => {
+      lateral = 0;
+      usado = false;
+      tarjetas.classList.remove('arrastrando');
+      tarjetas.style.removeProperty('--arrastre');
+      tarjetas.style.removeProperty('--arrastre-giro');
+    }, 160);
+    if (usado) return;
+    lateral = limitar(lateral - e.deltaX, -120, 120);
+    tarjetas.classList.add('arrastrando');
+    tarjetas.style.setProperty('--arrastre', `${lateral}px`);
+    tarjetas.style.setProperty('--arrastre-giro', `${lateral / 25}deg`);
+    if (Math.abs(lateral) > 70) {
+      usado = true;
+      tarjetas.classList.remove('arrastrando');
+      tarjetas.style.removeProperty('--arrastre');
+      tarjetas.style.removeProperty('--arrastre-giro');
+      tarjetas.classList.toggle('ver-github');
+      rotular();
+    }
+  }, { passive: false });
   // Que el navegador no arrastre la imagen ni el enlace como archivo
   tarjetas.addEventListener('dragstart', (e) => e.preventDefault());
 }
