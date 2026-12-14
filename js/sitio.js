@@ -37,8 +37,10 @@ const enIntro = () => documento.classList.contains('con-intro');
   let posicion = 0;
   const mitad = () => pista.scrollWidth / 2;
   const tocar = (ms = 1500) => { tocadaHasta = performance.now() + ms; };
+  // Solo se queda quieta con el botón, mientras alguien la mueve o con un nombre abierto
   const quieta = () => pausadaPorBoton || reducido.matches || performance.now() < tocadaHasta
-    || cinta.classList.contains('cinta--pausada') || (matchMedia('(hover: hover) and (pointer: fine)').matches && cinta.matches(':hover'));
+    || cinta.classList.contains('cinta--pausada');
+  let puesto = 0;
   let previo = performance.now();
   const avanzar = (ahora) => {
     const dt = Math.min(ahora - previo, 50);
@@ -47,17 +49,20 @@ const enIntro = () => documento.classList.contains('con-intro');
     if (!quieta() && !document.hidden) {
       posicion += mitad() / 70000 * dt;
       cinta.scrollLeft = posicion;
+      // El navegador redondea el scroll a píxeles: se guarda lo que quedó para no confundirlo con la persona
+      puesto = cinta.scrollLeft;
     }
     requestAnimationFrame(avanzar);
   };
   requestAnimationFrame(avanzar);
   // Vuelta sin cortes: la pista está duplicada, así que saltar media pista no se nota
   cinta.addEventListener('scroll', () => {
+    // Si lo movió la persona, el avance espera un momento y sigue desde donde la dejó
+    if (Math.abs(cinta.scrollLeft - puesto) > 1) tocar();
     const m = mitad();
     if (cinta.scrollLeft >= m) cinta.scrollLeft -= m;
     else if (cinta.scrollLeft < 1) cinta.scrollLeft += m;
-    // Si lo movió la persona, el avance sigue desde donde la dejó
-    if (Math.abs(cinta.scrollLeft - posicion) > 2) { posicion = cinta.scrollLeft; tocar(); }
+    posicion = puesto = cinta.scrollLeft;
   }, { passive: true });
   cinta.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) tocar(); }, { passive: true });
   cinta.addEventListener('touchstart', () => tocar(4000), { passive: true });
@@ -369,13 +374,6 @@ const actualizarRiel = () => {
     tarjetas.classList.toggle('ver-github');
     rotular();
   });
-  // Al sacar el mouse, vuelve la foto
-  tarjetas.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse' && !tarjetas.classList.contains('arrastrando')) {
-      tarjetas.classList.remove('ver-github', 'sin-hover');
-      rotular();
-    }
-  });
 
   /* Arrastrar de costado: la tarjeta de adelante sigue al dedo o al mouse y, si se la tira
      lo suficiente (o rápido), pasa atrás y la otra queda al frente. */
@@ -391,11 +389,7 @@ const actualizarRiel = () => {
       // Recién con unos píxeles de lado (y más de lado que de alto) empieza el arrastre
       if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - inicio.y)) return;
       inicio.activo = true;
-      // Si el mouse ya tenía GitHub adelante por estar encima, se conserva ese estado
-      if (!tarjetas.classList.contains('sin-hover') && e.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) {
-        tarjetas.classList.add('ver-github');
-      }
-      tarjetas.classList.add('sin-hover', 'arrastrando');
+      tarjetas.classList.add('arrastrando');
       tarjetas.setPointerCapture(e.pointerId);
     }
     inicio.dx = dx;

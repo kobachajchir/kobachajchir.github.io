@@ -819,22 +819,22 @@
 
   /* Intercambio: la foto gira y se va atrás, GitHub pasa adelante.
      Con mouse al pasar por encima; con toque o teclado, con la clase .ver-github (js/sitio.js). */
-  .tarjetas:is(.ver-github, :has(.tarjeta-github:focus-visible)) .tarjeta-foto,
-  .tarjetas:not(.sin-hover):hover .tarjeta-foto {
+  .tarjetas:is(.ver-github, :has(.tarjeta-github:focus-visible)) .tarjeta-foto {
     z-index: 1;
     translate: 2.5rem 1.6rem;
     rotate: y -24deg;
     scale: 0.94;
   }
-  .tarjetas:is(.ver-github, :has(.tarjeta-github:focus-visible)) .tarjeta-github,
-  .tarjetas:not(.sin-hover):hover .tarjeta-github {
+  .tarjetas:is(.ver-github, :has(.tarjeta-github:focus-visible)) .tarjeta-github {
     z-index: 2;
     translate: 0 0;
     rotate: 0deg;
   }
-  @media not ((hover: hover) and (pointer: fine)) {
-    .tarjetas:not(.ver-github):hover .tarjeta-foto { z-index: 2; translate: none; rotate: none; scale: none; }
-    .tarjetas:not(.ver-github):hover .tarjeta-github { z-index: 1; translate: 2.5rem 1.6rem; rotate: 4deg; }
+  /* Con el mouse encima, la de atrás asoma un poco más: invita a tirar de la de adelante */
+  @media (hover: hover) and (pointer: fine) {
+    .tarjetas { cursor: grab; }
+    .tarjetas:not(.ver-github, .arrastrando):hover .tarjeta-github { translate: 3.3rem 2rem; rotate: 6deg; }
+    .tarjetas.ver-github:not(.arrastrando):hover .tarjeta-foto { translate: 3.3rem 2rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .tarjeta {
@@ -845,6 +845,8 @@
   .tarjeta-github:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 4px; }
   /* Arrastre de costado (js/sitio.js): la tarjeta de adelante sigue al puntero sin demora */
   .tarjetas { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  /* Sin el arrastre nativo de imágenes y enlaces, que cortaría el gesto */
+  .tarjetas :is(a, img) { -webkit-user-drag: none; }
   .tarjetas.arrastrando { cursor: grabbing; }
   .tarjetas.arrastrando .tarjeta { transition: none; }
   .tarjetas.arrastrando:not(.ver-github) .tarjeta-foto,
