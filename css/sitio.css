@@ -344,10 +344,10 @@
   }
 
   /* Botones que se pueden apretar: responden al toque */
-  :is(.pausa, .repetir, .info-cerrar, .visor-botones button, .acceso-botones button, .proyecto, .volver, .vistas button, .redes a, .enlace-proyecto, .tarjeta-foto) {
+  :is(.pausa, .repetir, .info-cerrar, .visor-botones button, .acceso-botones button, .proyecto, .volver, .carrusel-flecha, .redes a, .enlace-proyecto, .tarjeta-foto) {
     transition: scale 0.16s var(--ease-out), border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   }
-  :is(.pausa, .repetir, .info-cerrar, .visor-botones button, .acceso-botones button, .volver, .vistas button, .redes a, .enlace-proyecto):active { scale: 0.97; }
+  :is(.pausa, .repetir, .info-cerrar, .visor-botones button, .acceso-botones button, .volver, .carrusel-flecha:not(:disabled), .redes a, .enlace-proyecto):active { scale: 0.97; }
 
   /* --- Cabecera fija --- */
   .cabecera {
@@ -1777,68 +1777,150 @@
     .ficha:not([hidden]) .pildoras li { animation: pildora-entra 0.4s calc(0.2s + var(--n, 0) * 40ms) var(--ease-out) backwards; }
   }
   @keyframes pildora-entra { from { opacity: 0; translate: 0.75rem 0; } }
-  /* Partes del proyecto: control segmentado */
-  .vistas {
-    justify-self: start;
-    display: flex;
-    gap: 0.2rem;
-    padding: 0.25rem;
-    border: 1px solid var(--color-linea);
-    border-radius: 999px;
-    background: var(--color-superficie);
-  }
-  .vistas button {
-    padding: 0.45rem 1rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--color-texto-suave);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 650;
-    cursor: pointer;
-  }
-  .vistas button[aria-pressed="true"] { background: var(--color-texto); color: var(--color-fondo); }
-  @media (hover: hover) and (pointer: fine) { .vistas button[aria-pressed="false"]:hover { color: var(--color-texto); } }
-
-  /* Escenario: el 3D o la imagen del proyecto elegido */
+  /* Escenario: un carrusel por proyecto con el 3D, imágenes, chips, código y repositorios.
+     Arriba la pista que se desliza; abajo las flechas y los puntitos. */
   .escenario {
     position: relative;
     display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 0.75rem;
     margin: 0;
-    block-size: min(58svh, 36rem);
+    block-size: min(62svh, 38rem);
+  }
+  /* El 3D vive en la diapositiva 3D actual (lo mueve js/sitio.js); antes de eso no ocupa lugar */
+  .escenario > .escenario-3d { display: none; }
+  .escenario-3d { display: grid; inline-size: 100%; block-size: 100%; min-block-size: 0; }
+  .escenario-pie {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    grid-column: 1;
+    align-self: end;
+    padding: 0 0.75rem 0.6rem;
+    pointer-events: none;
+  }
+  .escenario-pie > * { pointer-events: auto; }
+  .escenario:not([data-tipo="3d"]) .escenario-pie { visibility: hidden; }
+
+  .carrusel {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    display: grid;
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .carrusel[hidden] { display: none; }
+  .carrusel-pista {
+    display: flex;
+    min-block-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    /* Al llegar a una punta, el gesto queda en el carrusel y no navega hacia atrás */
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
     border-radius: calc(var(--radio) * 3);
     background: radial-gradient(70% 60% at 50% 55%, color-mix(in srgb, var(--acento-proyecto, var(--color-acento)) 14%, transparent), transparent 70%);
+    touch-action: pan-x pan-y;
   }
-  .escenario > * { grid-area: 1 / 1; min-block-size: 0; }
-  .escenario-3d { display: grid; transition: opacity 0.3s ease; }
-  .escenario:not([data-tipo="3d"]) .escenario-3d { opacity: 0; pointer-events: none; }
-  .escenario:not([data-tipo="3d"]) .visor-botones { visibility: hidden; }
-  .escenario-pie { inset-block-end: 0.25rem; padding-inline: 0.25rem; }
-  .medio { display: grid; place-items: center; padding: 1rem 1rem 3rem; }
-  .medio[hidden] { display: none; }
+  .carrusel-pista::-webkit-scrollbar { display: none; }
+  .carrusel-pista:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) { .carrusel-pista { scroll-behavior: smooth; } }
+  .diapo {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    padding: 1rem;
+    overflow: hidden;
+    scroll-snap-align: center;
+  }
+  .diapo[data-tipo="3d"] { padding: 0; }
+  .diapo > * { max-inline-size: 100%; max-block-size: 100%; min-block-size: 0; }
+  /* En la diapositiva 3D, el modelo deja lugar abajo para la leyenda y los botones de giro */
+  .diapo .escenario-3d { padding-block-end: 2.5rem; }
+
+  .carrusel-nav { display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
+  .carrusel-flecha {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 1px solid var(--color-linea);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-texto-suave);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .carrusel-flecha:disabled { opacity: 0.35; cursor: default; }
+  .carrusel-flecha:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .carrusel-flecha:not(:disabled):hover { color: var(--color-texto); border-color: var(--color-texto); }
+  }
+  /* Puntitos: el botón mide 24 px para tocarlo cómodo; el dibujo es el ::before.
+     El actual se estira en una pastilla del color del proyecto (no depende solo del color). */
+  .carrusel-puntos { display: flex; align-items: center; }
+  .carrusel-puntos button {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: inline-size 0.35s var(--ease-out);
+  }
+  .carrusel-puntos button::before {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-texto) 45%, transparent);
+    transition: inline-size 0.35s var(--ease-out), background-color 0.25s ease;
+  }
+  .carrusel-puntos button[aria-current="true"] { inline-size: 40px; }
+  .carrusel-puntos button[aria-current="true"]::before { inline-size: 28px; background: var(--acento-proyecto, var(--color-acento)); }
+  .carrusel-puntos button:focus-visible { outline: 2px solid var(--color-texto); outline-offset: -2px; border-radius: 999px; }
+  @media (hover: hover) and (pointer: fine) {
+    .carrusel-puntos button:not([aria-current="true"]):hover::before { background: var(--color-texto); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .carrusel-puntos button[aria-current="true"]::before { animation: punto-pulso 0.4s var(--ease-out); }
+    .diapo-actual > :not(.escenario-3d) { animation: medio-entra 0.45s var(--ease-out); }
+  }
+  @keyframes punto-pulso { 0% { scale: 0.7; } 60% { scale: 1.12; } 100% { scale: 1; } }
+  @keyframes medio-entra { from { opacity: 0.4; scale: 0.97; } }
+  @media (prefers-reduced-motion: reduce) {
+    .carrusel-puntos button, .carrusel-puntos button::before { transition: none; }
+  }
+
+  .medio { display: grid; place-items: center; min-block-size: 0; }
   .medio--imagen img {
     max-inline-size: 100%;
     max-block-size: 100%;
     inline-size: auto;
     block-size: auto;
+    min-block-size: 0;
     object-fit: contain;
     border-radius: 1rem;
     box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.5);
   }
-  .medio--imagen { min-block-size: 0; }
-  .medio--imagen img { min-block-size: 0; }
+  .medio--imagen { block-size: 100%; }
   .medio--pildora img { max-inline-size: min(100%, 28rem); }
   /* Capturas de sitios web: apaisadas, con un borde fino como de ventana */
   .medio--pantalla img { border: 1px solid color-mix(in srgb, var(--color-texto) 14%, transparent); border-radius: 0.75rem; }
   /* En el celular una captura apaisada no necesita un escenario tan alto */
   @media (width < 48rem) {
-    .escenario:has(.medio--pantalla:not([hidden])) { block-size: auto; aspect-ratio: 4 / 3; }
+    .escenario:has(.diapo-actual .medio--pantalla) { block-size: auto; grid-template-rows: auto auto; }
+    .escenario:has(.diapo-actual .medio--pantalla) .carrusel-pista { aspect-ratio: 4 / 3; }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .medio:not([hidden]) { animation: medio-entra 0.4s var(--ease-out); }
-  }
-  @keyframes medio-entra { from { opacity: 0; translate: 0 0.75rem; scale: 0.98; } }
   .medio-nota { font-size: 0.78rem; color: var(--color-texto-suave); }
   .medio--pendiente {
     align-content: center;
@@ -1881,6 +1963,202 @@
   @media (prefers-reduced-motion: reduce) { .ladder-corriente { stroke-dasharray: none; opacity: 0.35; } }
   @keyframes corriente { to { stroke-dashoffset: -400; } }
 
+  .medio--pendiente { margin: 0; }
+  .medio-cubo {
+    display: grid;
+    place-items: center;
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--acento-proyecto, var(--color-acento)) 25%, transparent);
+  }
+  .medio-cubo::before {
+    content: "";
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border: 2px solid var(--color-texto);
+    border-radius: 3px;
+    rotate: 45deg;
+    scale: 1 0.8;
+  }
+  .pendiente-etiqueta {
+    padding: 0.2rem 0.7rem;
+    border: 1px dashed var(--color-linea);
+    border-radius: 999px;
+    color: var(--color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+  }
+
+  /* --- Microcontroladores: dos chips dibujados y la UART que los une --- */
+  .micros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    inline-size: min(100%, 34rem);
+  }
+  .micro { display: grid; justify-items: center; gap: 0.3rem; text-align: center; }
+  .micro-dibujo { inline-size: clamp(4.5rem, 9vw, 6.5rem); block-size: auto; margin-block-end: 0.4rem; }
+  .micro-patas rect, .micro-antena { fill: none; }
+  .micro-patas rect { fill: var(--acento-proyecto, var(--color-acento)); }
+  .micro-cuerpo { fill: var(--color-superficie); stroke: var(--color-linea); stroke-width: 2; }
+  .micro-placa { fill: color-mix(in srgb, var(--acento-proyecto, var(--color-acento)) 22%, var(--color-superficie)); stroke: var(--color-linea); stroke-width: 2; }
+  .micro-antena { stroke: var(--acento-proyecto, var(--color-acento)); stroke-width: 3; stroke-linejoin: round; }
+  .micro-marca { fill: var(--color-texto-suave); }
+  .micro-nombre { margin: 0; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+  .micro-modelo { margin: 0; font: 500 0.78rem var(--fuente-mono); color: var(--color-texto-suave); }
+  .micro-datos { margin: 0.2rem 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--color-texto-suave); }
+  .micro-rol { margin: 0.35rem 0 0; max-inline-size: 22ch; font-size: 0.84rem; line-height: 1.35; text-wrap: balance; }
+  .micro-enlace { display: grid; justify-items: center; gap: 0.2rem; font: 600 0.68rem var(--fuente-mono); color: var(--color-texto-suave); }
+  .micro-enlace svg { inline-size: 3.5rem; overflow: visible; }
+  .micro-enlace path { fill: none; stroke: var(--acento-proyecto, var(--color-acento)); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .diapo-actual .micro-enlace path { animation: uart 1.2s linear infinite; }
+  }
+  @keyframes uart { to { stroke-dashoffset: -16; } }
+  /* En el celular siguen lado a lado, más compactos */
+  @media (width < 30rem) {
+    .micros { gap: 0.4rem; }
+    .micro-dibujo { inline-size: 3.2rem; }
+    .micro-nombre { font-size: 0.95rem; }
+    .micro-datos, .micro-rol { font-size: 0.72rem; }
+    .micro-enlace svg { inline-size: 1.6rem; }
+  }
+
+  /* --- Pantalla OLED con el menú real del firmware --- */
+  .oled { display: grid; justify-items: center; gap: 0.75rem; inline-size: min(100%, 24rem); }
+  .oled-modulo {
+    display: grid;
+    gap: 0.5rem;
+    inline-size: 100%;
+    padding: 0.6rem 0.9rem 1.1rem;
+    border-radius: 0.6rem;
+    background: #1d3a6b;
+    box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  .oled-pines { display: flex; justify-content: center; gap: 0.9rem; font: 600 0.6rem var(--fuente-mono); color: #d6e2f5; }
+  .oled-pines span::before { content: ""; display: block; inline-size: 0.5rem; block-size: 0.5rem; margin: 0 auto 0.15rem; border-radius: 50%; background: #c9a227; }
+  .oled-pantalla {
+    --renglon: 1.55rem;
+    aspect-ratio: 2 / 1;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.2rem;
+    background: #000;
+    color: #9fe8ff;
+    font: 600 0.95rem/var(--renglon) var(--fuente-mono);
+    text-shadow: 0 0 6px rgb(120 220 255 / 0.65);
+    overflow: hidden;
+  }
+  .oled-titulo { margin: 0 0 0.2rem; padding-block-end: 0.1rem; border-block-end: 1px solid #9fe8ff; font-size: 0.78rem; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; }
+  .oled-ventana { block-size: calc(var(--renglon) * 4); overflow: hidden; }
+  .oled-lista { margin: 0; padding: 0; list-style: none; transition: translate 0.25s steps(3); }
+  .oled-lista li { padding-inline: 0.4rem; }
+  .oled-lista li::before { content: "  "; white-space: pre; }
+  .oled-lista li.oled-cursor { background: #9fe8ff; color: #000; text-shadow: none; }
+  .oled-lista li.oled-cursor::before { content: "> "; }
+
+  /* --- Fragmento de código: ventana de editor oscura en los dos modos --- */
+  .codigo { display: grid; gap: 0.6rem; inline-size: min(100%, 38rem); max-block-size: 100%; min-block-size: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .codigo-barra {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.7rem 0.7rem 0 0;
+    background: #20232b;
+    color: #b8c0cc;
+    font: 500 0.75rem var(--fuente-mono);
+  }
+  .codigo-luces { flex: none; inline-size: 0.6rem; block-size: 0.6rem; margin-inline-end: 2rem; border-radius: 50%; background: #ff5f57; box-shadow: 1rem 0 #febc2e, 2rem 0 #28c840; }
+  .codigo pre {
+    margin: -0.6rem 0 0;
+    padding: 0.8rem 0;
+    min-block-size: 0;
+    overflow: auto;
+    border-radius: 0 0 0.7rem 0.7rem;
+    background: #14161b;
+    color: #e3e6eb;
+    font: 0.74rem/1.6 var(--fuente-mono);
+    box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.5);
+  }
+  .codigo pre:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 2px; }
+  .codigo code { display: grid; min-inline-size: max-content; }
+  .c-linea { padding-inline-end: 1rem; white-space: pre; }
+  .c-linea::before { content: attr(data-n); display: inline-block; inline-size: 2.6rem; padding-inline-end: 0.9rem; text-align: end; color: #8b93a1; }
+  .c-clave { color: #ff9e64; }
+  .c-num { color: #9ece6a; }
+  .c-fn { color: #7aa2f7; }
+  .codigo .medio-nota { text-align: center; }
+
+  /* --- Repositorio de GitHub: la misma tarjeta de la portada, a la medida del carrusel --- */
+  .gh-repo {
+    display: grid;
+    inline-size: min(100%, 30rem);
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--gh-fondo);
+    color: var(--gh-texto);
+    text-decoration: none;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.5);
+    transition: translate 0.25s var(--ease-out), box-shadow 0.25s ease;
+  }
+  .gh-repo:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 4px; }
+  @media (hover: hover) and (pointer: fine) {
+    .gh-repo:hover { translate: 0 -3px; box-shadow: 0 2rem 3.5rem -1rem rgb(0 0 0 / 0.55); }
+    .gh-repo:hover .gh-ver { text-decoration: underline; }
+  }
+  .gh-repo .gh-usuario { font-size: 1.15em; }
+  .gh-puntos { margin: 0.55rem 0 0; padding: 0 1.05rem 0 2.1rem; color: var(--gh-texto); }
+  .gh-puntos li::marker { color: var(--gh-texto-suave); }
+  .gh-leyenda { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0.7rem 0 0; padding: 0 1.05rem; list-style: none; font-size: 0.78rem; color: var(--gh-texto-suave); }
+  .gh-leyenda li { display: flex; align-items: center; gap: 0.3rem; }
+  .gh-leyenda b { color: var(--gh-texto); font-weight: 600; }
+  .gh-color { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--c); }
+
+  /* --- Conexión con Home I/O --- */
+  .homeio { display: grid; justify-items: center; gap: 0.75rem; inline-size: min(100%, 36rem); }
+  .homeio-diagrama { inline-size: 100%; block-size: auto; overflow: visible; }
+  .homeio-caja rect { fill: var(--color-superficie); stroke: var(--color-linea); stroke-width: 2; }
+  .homeio-caja--plc rect { stroke: var(--acento-proyecto, var(--color-acento)); }
+  .homeio-caja text { fill: var(--color-texto); font: 750 18px var(--fuente-texto); text-anchor: middle; }
+  .homeio-caja .homeio-sub { fill: var(--color-texto-suave); font-size: 13px; font-weight: 500; }
+  .homeio-cable { fill: none; stroke: var(--color-linea); stroke-width: 3; }
+  .homeio-flujo { fill: none; stroke: var(--acento-proyecto, var(--color-acento)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 16; }
+  .homeio-etiqueta { fill: var(--color-texto-suave); font: 500 13px var(--fuente-mono); text-anchor: middle; }
+  @media (prefers-reduced-motion: no-preference) {
+    .diapo-actual .homeio-flujo { animation: flujo 1.2s linear infinite; }
+    .diapo-actual .homeio-flujo--2 { animation-delay: -0.4s; }
+  }
+  @keyframes flujo { to { stroke-dashoffset: -24; } }
+
+  /* --- Área de trabajo del KUKA: la burbuja de alcance alrededor del brazo --- */
+  .alcance { display: grid; justify-items: center; gap: 0.6rem; inline-size: min(100%, 30rem); text-align: center; }
+  .alcance-titulo { margin: 0; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-texto-suave); }
+  .alcance-dibujo { inline-size: 100%; max-block-size: 18rem; overflow: visible; }
+  .alcance-burbuja {
+    fill: color-mix(in srgb, var(--acento-proyecto, var(--color-acento)) 18%, transparent);
+    stroke: var(--acento-proyecto, var(--color-acento));
+    stroke-width: 2;
+    stroke-dasharray: 6 6;
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+  }
+  .alcance-robot rect, .alcance-robot circle { fill: var(--color-texto); }
+  .alcance-robot path { fill: none; stroke: var(--color-texto); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+  .alcance-robot circle { stroke: var(--color-fondo); stroke-width: 3; }
+  .alcance-cota path { fill: none; stroke: var(--color-texto-suave); stroke-width: 1.5; }
+  .alcance-cota text { fill: var(--color-texto); font: 600 13px var(--fuente-mono); text-anchor: middle; }
+  .alcance-datos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+  .alcance-datos li { padding: 0.25rem 0.7rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--acento-proyecto, var(--color-acento)) 45%, transparent); font-size: 0.78rem; font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) {
+    .diapo-actual .alcance-burbuja { animation: respirar 3s ease-in-out infinite alternate; }
+  }
+  @keyframes respirar { to { scale: 1.03; } }
+
   /* Transición al abrir o cerrar un proyecto */
   ::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease-in-out); }
   ::view-transition-old(.proyecto), ::view-transition-new(.proyecto) { block-size: 100%; object-fit: none; object-position: 0 50%; }
@@ -1894,7 +2172,7 @@
 
   @media (width < 56rem) {
     .detalle { grid-template-columns: 1fr; }
-    .escenario { block-size: 44svh; order: -1; }
+    .escenario { block-size: 50svh; order: -1; }
     .con-detalle .grupos-proyectos { margin-inline: -1.25rem; padding-inline: 1.25rem; }
   }
 
@@ -2116,9 +2394,10 @@
     color: var(--color-texto-suave);
     text-align: start;
     cursor: pointer;
-    transition: color 0.3s ease, scale 0.16s var(--ease-out);
+    transition: color 0.3s ease;
+    /* Sin recuadro ni rebote al tocar: lo único que se mueve es la pastilla */
+    -webkit-tap-highlight-color: transparent;
   }
-  .perfil-opcion:active { scale: 0.98; }
   .perfil-opcion:has(:checked) { color: var(--color-tinta); }
   /* El radio queda encima de toda la opción: sigue siendo el control real (teclado, lectores) */
   .perfil-opcion input {
@@ -2127,7 +2406,9 @@
     margin: 0;
     opacity: 0;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
+  .perfil-opcion input:focus { outline: none; }
   .perfil-opcion:has(:focus-visible) { outline: 2px solid var(--color-texto); outline-offset: 4px; }
   .perfil-icono {
     grid-area: icono;

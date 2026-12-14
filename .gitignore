@@ -8,3 +8,6 @@ portfolio-intro/
 modelos/auto-micro.glb
 modelos/auto-robotica2.glb
 modelos/placa-auto-micro.glb
+
+# Coordinador entre agentes (plan, reportes y copia de la plantilla)
+.coord/

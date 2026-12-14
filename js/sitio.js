@@ -179,7 +179,7 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
   // Teclado: avance de página
   addEventListener('keydown', (e) => {
     if (!puedeDeslizar() || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest?.('input, textarea, select, [contenteditable], .vistas, .grupos-proyectos, .riel, .lab-sitio, [popover]')) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], .carrusel, .grupos-proyectos, .riel, .lab-sitio, [popover]')) return;
     const teclas = { PageDown: 1, PageUp: -1, ' ': e.shiftKey ? -1 : 1, Home: 'inicio', End: 'fin' };
     if (!(e.key in teclas)) return;
     if (e.key === ' ' && e.target.closest?.('button, a, summary')) return;
@@ -325,7 +325,8 @@ const actualizarRiel = () => {
   const detalle = seccion.querySelector('.detalle');
   const fichas = [...detalle.querySelectorAll('.ficha')];
   const escenario = detalle.querySelector('.escenario');
-  const medios = [...escenario.querySelectorAll('.medio')];
+  const tres = escenario.querySelector('.escenario-3d');
+  const carruseles = [...escenario.querySelectorAll('.carrusel')];
   const leyenda = escenario.querySelector('.escenario-leyenda');
   const leyendas3d = {
     'automicro:auto': 'Auto Micro armado · arrastrá para girarlo',
@@ -338,17 +339,114 @@ const actualizarRiel = () => {
   // Orden de entrada de las pastillas
   fichas.forEach((f) => f.querySelectorAll('.pildoras li').forEach((li, n) => li.style.setProperty('--n', n)));
 
-  function mostrarVista(ficha, boton) {
-    ficha.querySelectorAll('.vistas button').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
-    const medio = boton?.dataset.medio ?? ficha.dataset.medio ?? null;
-    medios.forEach((m) => { m.hidden = m.dataset.medio !== medio; });
-    escenario.dataset.tipo = medio ? 'medio' : '3d';
-    escenario.dataset.proyecto = ficha.dataset.proyecto;
-    escenario.dataset.vista = boton?.dataset.vista ?? '';
-    leyenda.textContent = medio ? '' : (leyendas3d[`${ficha.dataset.proyecto}:${escenario.dataset.vista}`] ?? '');
-    // Si el 3D todavía no cargó, lo pide
-    if (!medio) cargar3D();
+  /* Carrusel de cada proyecto: deslizar, flechas y puntitos.
+     El punto se mueve en vivo mientras se desliza; el resto (flechas, anuncio, 3D) se
+     actualiza cuando la pista se asienta. */
+  function armarCarrusel(carrusel) {
+    const pista = carrusel.querySelector('.carrusel-pista');
+    const diapos = [...pista.children];
+    const estado = carrusel.querySelector('[role="status"]');
+    const flechas = [...carrusel.querySelectorAll('.carrusel-flecha')];
+    const puntos = diapos.map((d) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Ir a: ${d.dataset.nombre}`);
+      carrusel.querySelector('.carrusel-puntos')?.append(b);
+      return b;
+    });
+    let marcado = -1;
+    let asentado = -1;
+    let pendiente = null;
+
+    const cercana = () => {
+      const centro = pista.scrollLeft + pista.clientWidth / 2;
+      let mejor = 0;
+      diapos.forEach((d, i) => {
+        if (Math.abs(d.offsetLeft + d.offsetWidth / 2 - centro) < Math.abs(diapos[mejor].offsetLeft + diapos[mejor].offsetWidth / 2 - centro)) mejor = i;
+      });
+      return mejor;
+    };
+    const marcar = (i) => {
+      if (i === marcado) return;
+      marcado = i;
+      puntos.forEach((b, n) => b.setAttribute('aria-current', String(n === i)));
+    };
+    const ir = (i) => {
+      i = Math.max(0, Math.min(diapos.length - 1, i));
+      pendiente = i;
+      marcar(i);
+      const d = diapos[i];
+      pista.scrollBy({ left: d.offsetLeft + d.offsetWidth / 2 - (pista.scrollLeft + pista.clientWidth / 2), behavior: reducido.matches ? 'instant' : 'smooth' });
+    };
+    function asentar({ anunciar = true } = {}) {
+      pendiente = null;
+      const i = cercana();
+      marcar(i);
+      const [antes, despues] = flechas;
+      if (antes) {
+        const foco = document.activeElement;
+        antes.disabled = i === 0;
+        despues.disabled = i === diapos.length - 1;
+        // Si la flecha con foco se apaga, el foco pasa a la otra
+        if (foco === antes && antes.disabled) despues.focus();
+        if (foco === despues && despues.disabled) antes.focus();
+      }
+      diapos.forEach((d, n) => d.classList.toggle('diapo-actual', n === i));
+      if (anunciar && i !== asentado) estado.textContent = `Diapositiva ${i + 1} de ${diapos.length}: ${diapos[i].dataset.nombre}`;
+      asentado = i;
+      if (carrusel.hidden) return;
+      const d = diapos[i];
+      if (d.dataset.tipo === '3d') {
+        if (tres.parentElement !== d) d.append(tres);
+        escenario.dataset.tipo = '3d';
+        escenario.dataset.vista = d.dataset.vista;
+        leyenda.textContent = leyendas3d[`${carrusel.dataset.proyecto}:${d.dataset.vista}`] ?? '';
+        cargar3D();
+      } else {
+        escenario.dataset.tipo = 'medio';
+        escenario.dataset.vista = '';
+        leyenda.textContent = '';
+      }
+    }
+
+    let cuadro = 0;
+    let respaldo;
+    pista.addEventListener('scroll', () => {
+      if (pendiente === null && !cuadro) cuadro = requestAnimationFrame(() => { cuadro = 0; marcar(cercana()); });
+      if (!('onscrollend' in window)) { clearTimeout(respaldo); respaldo = setTimeout(asentar, 120); }
+    }, { passive: true });
+    pista.addEventListener('scrollend', () => asentar());
+    flechas.forEach((f) => f.addEventListener('click', () => ir((pendiente ?? cercana()) + Number(f.dataset.dir))));
+    puntos.forEach((b, i) => b.addEventListener('click', () => ir(i)));
+
+    carrusel.reiniciar = () => {
+      pista.scrollTo({ left: 0, behavior: 'instant' });
+      asentado = -1;
+      asentar({ anunciar: false });
+    };
+    carrusel.asentar = asentar;
   }
+  carruseles.forEach(armarCarrusel);
+
+  // Pantalla OLED: el cursor recorre el menú como en el auto, solo mientras se la ve
+  escenario.querySelectorAll('.oled-lista').forEach((lista) => {
+    const items = [...lista.children];
+    const diapo = lista.closest('.diapo');
+    let i = 0;
+    const pintar = () => {
+      items.forEach((li, n) => li.classList.toggle('oled-cursor', n === i));
+      // La ventana muestra 4 renglones: baja cuando el cursor pasa el último visible
+      lista.style.translate = `0 calc(var(--renglon) * ${-Math.max(0, i - 3)})`;
+    };
+    pintar();
+    setInterval(() => {
+      if (reducido.matches || document.hidden || !diapo.classList.contains('diapo-actual') || diapo.closest('.carrusel').hidden) return;
+      i = (i + 1) % items.length;
+      pintar();
+    }, 1400);
+  });
+  // Al cambiar el tamaño, la pista vuelve a quedar centrada en su diapositiva
+  new ResizeObserver(() => carruseles.find((c) => !c.hidden)?.asentar({ anunciar: false })).observe(escenario);
 
   function cambiar(id) {
     abierto = id;
@@ -357,10 +455,11 @@ const actualizarRiel = () => {
     botones.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.proyecto === id)));
     fichas.forEach((f) => { f.hidden = f.dataset.proyecto !== id; });
     if (!id) return;
-    const ficha = fichas.find((f) => f.dataset.proyecto === id);
     const acento = botones.find((b) => b.dataset.proyecto === id).style.getPropertyValue('--acento');
     detalle.style.setProperty('--acento-proyecto', acento);
-    mostrarVista(ficha, ficha.querySelector('.vistas button'));
+    escenario.dataset.proyecto = id;
+    carruseles.forEach((c) => { c.hidden = c.dataset.proyecto !== id; });
+    carruseles.find((c) => c.dataset.proyecto === id)?.reiniciar();
   }
 
   function transicion(id, foco) {
@@ -388,7 +487,6 @@ const actualizarRiel = () => {
     const previo = abierto;
     transicion(null, () => botones.find((b) => b.dataset.proyecto === previo));
   });
-  fichas.forEach((f) => f.querySelectorAll('.vistas button').forEach((b) => b.addEventListener('click', () => mostrarVista(f, b))));
 
   window.abrirProyecto = (id) => { if (id !== abierto) cambiar(id); };
 }
