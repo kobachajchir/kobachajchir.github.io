@@ -30,22 +30,79 @@ const enIntro = () => documento.classList.contains('con-intro');
   armar();
   document.addEventListener('perfil', armar);
 
+  /* La cinta es un carril con scroll: avanza sola y además se puede deslizar a mano
+     (dedo, trackpad o arrastrando con el mouse). Mientras alguien la mueve, el avance solo espera. */
+  let pausadaPorBoton = false;
+  let tocadaHasta = 0;
+  let posicion = 0;
+  const mitad = () => pista.scrollWidth / 2;
+  const tocar = (ms = 1500) => { tocadaHasta = performance.now() + ms; };
+  const quieta = () => pausadaPorBoton || reducido.matches || performance.now() < tocadaHasta
+    || cinta.classList.contains('cinta--pausada') || (matchMedia('(hover: hover) and (pointer: fine)').matches && cinta.matches(':hover'));
+  let previo = performance.now();
+  const avanzar = (ahora) => {
+    const dt = Math.min(ahora - previo, 50);
+    previo = ahora;
+    // Misma velocidad que tenía la animación: media pista cada 70 s
+    if (!quieta() && !document.hidden) {
+      posicion += mitad() / 70000 * dt;
+      cinta.scrollLeft = posicion;
+    }
+    requestAnimationFrame(avanzar);
+  };
+  requestAnimationFrame(avanzar);
+  // Vuelta sin cortes: la pista está duplicada, así que saltar media pista no se nota
+  cinta.addEventListener('scroll', () => {
+    const m = mitad();
+    if (cinta.scrollLeft >= m) cinta.scrollLeft -= m;
+    else if (cinta.scrollLeft < 1) cinta.scrollLeft += m;
+    // Si lo movió la persona, el avance sigue desde donde la dejó
+    if (Math.abs(cinta.scrollLeft - posicion) > 2) { posicion = cinta.scrollLeft; tocar(); }
+  }, { passive: true });
+  cinta.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) tocar(); }, { passive: true });
+  cinta.addEventListener('touchstart', () => tocar(4000), { passive: true });
+  // Con el mouse se arrastra con la mano; un clic corto sigue abriendo el nombre del ícono
+  let agarre = null;
+  let arrastrada = false;
+  cinta.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    agarre = { x: e.clientX, inicio: cinta.scrollLeft, id: e.pointerId };
+    arrastrada = false;
+  });
+  cinta.addEventListener('pointermove', (e) => {
+    if (!agarre || e.pointerId !== agarre.id) return;
+    const dx = e.clientX - agarre.x;
+    if (!arrastrada && Math.abs(dx) < 5) return;
+    if (!arrastrada) { arrastrada = true; cinta.setPointerCapture(e.pointerId); cinta.classList.add('cinta--arrastrando'); }
+    cinta.scrollLeft = agarre.inicio - dx;
+    tocar();
+  });
+  const soltarCinta = () => { agarre = null; cinta.classList.remove('cinta--arrastrando'); };
+  cinta.addEventListener('pointerup', soltarCinta);
+  cinta.addEventListener('lostpointercapture', soltarCinta);
+  cinta.addEventListener('dragstart', (e) => e.preventDefault());
+
+  const rotularPausa = () => {
+    pausa.classList.toggle('pausa--detenida', pausadaPorBoton);
+    pausa.querySelector('.pausa-texto').textContent = pausadaPorBoton ? 'Reanudar la cinta' : 'Pausar la cinta';
+  };
   pausa.addEventListener('click', () => {
-    const pausada = cinta.classList.toggle('cinta--pausada');
-    pausa.textContent = pausada ? 'Reanudar la cinta' : 'Pausar la cinta';
+    pausadaPorBoton = !pausadaPorBoton;
+    cinta.classList.toggle('cinta--pausada', pausadaPorBoton);
+    rotularPausa();
   });
   // Con toque: el ícono tocado se estira y muestra el nombre un momento
   let espera;
   pista.addEventListener('click', (e) => {
     const tec = e.target.closest('.tec');
-    if (!tec) return;
+    if (!tec || arrastrada) return;
     pista.querySelectorAll('.tec--abierta').forEach((t) => t !== tec && t.classList.remove('tec--abierta'));
     tec.classList.toggle('tec--abierta');
     cinta.classList.add('cinta--pausada');
     clearTimeout(espera);
     espera = setTimeout(() => {
       tec.classList.remove('tec--abierta');
-      if (pausa.textContent === 'Pausar la cinta') cinta.classList.remove('cinta--pausada');
+      if (!pausadaPorBoton) cinta.classList.remove('cinta--pausada');
     }, 2200);
   });
 }
@@ -304,18 +361,70 @@ const actualizarRiel = () => {
 {
   const tarjetas = document.querySelector('.tarjetas');
   const foto = tarjetas.querySelector('.tarjeta-foto');
+  const rotular = () => foto.setAttribute('aria-label', tarjetas.classList.contains('ver-github') ? 'Volver a mostrar mi foto' : 'Mostrar mi tarjeta de GitHub');
+  let recienArrastrada = false;
   // Con toque o teclado: tocar la foto la gira y muestra GitHub
   foto.addEventListener('click', () => {
-    const ver = tarjetas.classList.toggle('ver-github');
-    foto.setAttribute('aria-label', ver ? 'Volver a mostrar mi foto' : 'Mostrar mi tarjeta de GitHub');
+    if (recienArrastrada) return;
+    tarjetas.classList.toggle('ver-github');
+    rotular();
   });
   // Al sacar el mouse, vuelve la foto
   tarjetas.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') {
-      tarjetas.classList.remove('ver-github');
-      foto.setAttribute('aria-label', 'Mostrar mi tarjeta de GitHub');
+    if (e.pointerType === 'mouse' && !tarjetas.classList.contains('arrastrando')) {
+      tarjetas.classList.remove('ver-github', 'sin-hover');
+      rotular();
     }
   });
+
+  /* Arrastrar de costado: la tarjeta de adelante sigue al dedo o al mouse y, si se la tira
+     lo suficiente (o rápido), pasa atrás y la otra queda al frente. */
+  let inicio = null;
+  tarjetas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    inicio = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, activo: false };
+  });
+  tarjetas.addEventListener('pointermove', (e) => {
+    if (!inicio || e.pointerId !== inicio.id) return;
+    const dx = e.clientX - inicio.x;
+    if (!inicio.activo) {
+      // Recién con unos píxeles de lado (y más de lado que de alto) empieza el arrastre
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - inicio.y)) return;
+      inicio.activo = true;
+      // Si el mouse ya tenía GitHub adelante por estar encima, se conserva ese estado
+      if (!tarjetas.classList.contains('sin-hover') && e.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) {
+        tarjetas.classList.add('ver-github');
+      }
+      tarjetas.classList.add('sin-hover', 'arrastrando');
+      tarjetas.setPointerCapture(e.pointerId);
+    }
+    inicio.dx = dx;
+    tarjetas.style.setProperty('--arrastre', `${dx}px`);
+    tarjetas.style.setProperty('--arrastre-giro', `${limitar(dx / 25, -10, 10)}deg`);
+  });
+  const soltar = () => {
+    if (!inicio) return;
+    const { activo, dx = 0, t } = inicio;
+    inicio = null;
+    if (!activo) return;
+    const rapido = Math.abs(dx) / Math.max(performance.now() - t, 1) > 0.5;
+    tarjetas.classList.remove('arrastrando');
+    tarjetas.style.removeProperty('--arrastre');
+    tarjetas.style.removeProperty('--arrastre-giro');
+    if (Math.abs(dx) > 60 || rapido) {
+      tarjetas.classList.toggle('ver-github');
+      rotular();
+    }
+    // El clic que llega al soltar no tiene que volver a girarlas ni abrir GitHub
+    recienArrastrada = true;
+    setTimeout(() => { recienArrastrada = false; }, 60);
+  };
+  tarjetas.addEventListener('pointerup', soltar);
+  tarjetas.addEventListener('pointercancel', soltar);
+  tarjetas.addEventListener('lostpointercapture', soltar);
+  tarjetas.querySelector('.tarjeta-github').addEventListener('click', (e) => { if (recienArrastrada) e.preventDefault(); });
+  // Que el navegador no arrastre la imagen ni el enlace como archivo
+  tarjetas.addEventListener('dragstart', (e) => e.preventDefault());
 }
 
 /* ---------- Proyectos: al elegir uno, el selector sube y se abre abajo ---------- */
@@ -325,7 +434,6 @@ const actualizarRiel = () => {
   const detalle = seccion.querySelector('.detalle');
   const fichas = [...detalle.querySelectorAll('.ficha')];
   const escenario = detalle.querySelector('.escenario');
-  const tres = escenario.querySelector('.escenario-3d');
   const carruseles = [...escenario.querySelectorAll('.carrusel')];
   const leyenda = escenario.querySelector('.escenario-leyenda');
   const leyendas3d = {
@@ -366,10 +474,26 @@ const actualizarRiel = () => {
       });
       return mejor;
     };
+    // El 3D queda fijo detrás de la pista: entre dos vistas 3D del mismo proyecto no se
+    // recarga, solo cambia la vista (despiece, acercamiento al brazo). Cambia apenas se decide.
+    const mostrarEscena = (i) => {
+      if (carrusel.hidden) return;
+      const d = diapos[i];
+      if (d.dataset.tipo === '3d') {
+        escenario.dataset.tipo = '3d';
+        escenario.dataset.vista = d.dataset.vista;
+        leyenda.textContent = leyendas3d[`${carrusel.dataset.proyecto}:${d.dataset.vista}`] ?? '';
+        cargar3D();
+      } else {
+        escenario.dataset.tipo = 'medio';
+        leyenda.textContent = '';
+      }
+    };
     const marcar = (i) => {
       if (i === marcado) return;
       marcado = i;
       puntos.forEach((b, n) => b.setAttribute('aria-current', String(n === i)));
+      mostrarEscena(i);
     };
     const ir = (i) => {
       i = Math.max(0, Math.min(diapos.length - 1, i));
@@ -394,19 +518,7 @@ const actualizarRiel = () => {
       diapos.forEach((d, n) => d.classList.toggle('diapo-actual', n === i));
       if (anunciar && i !== asentado) estado.textContent = `Diapositiva ${i + 1} de ${diapos.length}: ${diapos[i].dataset.nombre}`;
       asentado = i;
-      if (carrusel.hidden) return;
-      const d = diapos[i];
-      if (d.dataset.tipo === '3d') {
-        if (tres.parentElement !== d) d.append(tres);
-        escenario.dataset.tipo = '3d';
-        escenario.dataset.vista = d.dataset.vista;
-        leyenda.textContent = leyendas3d[`${carrusel.dataset.proyecto}:${d.dataset.vista}`] ?? '';
-        cargar3D();
-      } else {
-        escenario.dataset.tipo = 'medio';
-        escenario.dataset.vista = '';
-        leyenda.textContent = '';
-      }
+      mostrarEscena(i);
     }
 
     let cuadro = 0;
@@ -422,6 +534,7 @@ const actualizarRiel = () => {
     carrusel.reiniciar = () => {
       pista.scrollTo({ left: 0, behavior: 'instant' });
       asentado = -1;
+      marcado = -1;
       asentar({ anunciar: false });
     };
     carrusel.asentar = asentar;

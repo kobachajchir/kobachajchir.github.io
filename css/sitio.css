@@ -843,6 +843,15 @@
     }
   }
   .tarjeta-github:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 4px; }
+  /* Arrastre de costado (js/sitio.js): la tarjeta de adelante sigue al puntero sin demora */
+  .tarjetas { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .tarjetas.arrastrando { cursor: grabbing; }
+  .tarjetas.arrastrando .tarjeta { transition: none; }
+  .tarjetas.arrastrando:not(.ver-github) .tarjeta-foto,
+  .tarjetas.arrastrando.ver-github .tarjeta-github {
+    translate: var(--arrastre, 0) 0;
+    rotate: var(--arrastre-giro, 0deg);
+  }
 
   /* Flecha para pasar a la siguiente sección (del banner de Radal).
      Estilo en borrador: se ajusta solo con estas variables. */
@@ -957,8 +966,21 @@
   .cinta-copia, .cinta-control { display: none; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .cinta--animada { padding-block: 1.5rem; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
-    .cinta--animada .cinta-pista { justify-content: flex-start; inline-size: max-content; animation: cinta 70s linear infinite; }
+    /* Carril con scroll: js/sitio.js lo hace avanzar y la persona lo puede deslizar */
+    .cinta--animada {
+      padding-block: 1.5rem;
+      mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .cinta--animada::-webkit-scrollbar { display: none; }
+    .cinta--arrastrando { cursor: grabbing; }
+    .cinta--animada .cinta-pista { justify-content: flex-start; inline-size: max-content; }
     .cinta--animada .cinta-lista { flex-wrap: nowrap; gap: 0.9rem; padding: 0 0.9rem 0 0; }
     .cinta--animada .cinta-copia { display: flex; }
     /* Sin borde ni fondo: solo el ícono, centrado; al abrirse aparece la pastilla con el nombre */
@@ -968,9 +990,7 @@
     /* En movimiento solo se ve el ícono; el nombre se despliega al pasar el mouse */
     .cinta--animada .tec-nombre { grid-template-columns: minmax(0, 0fr); opacity: 0; transition: grid-template-columns 0.35s var(--ease-out), opacity 0.2s ease; }
     .cinta--animada .tec-nombre > span { font-size: 1rem; }
-    .cinta--pausada .cinta-pista { animation-play-state: paused; }
     @media (hover: hover) and (pointer: fine) {
-      .cinta--animada:hover .cinta-pista { animation-play-state: paused; }
       .cinta--animada .tec:hover { background: color-mix(in srgb, var(--marca) 12%, var(--color-superficie)); }
       .cinta--animada .tec:hover .tec-nombre { grid-template-columns: minmax(0, 1fr); opacity: 1; }
     }
@@ -979,9 +999,11 @@
     .cinta--animada .tec--abierta .tec-nombre { grid-template-columns: minmax(0, 1fr); opacity: 1; }
     .cinta--animada + .cinta-control { display: flex; justify-content: flex-end; margin-block-start: -1rem; }
   }
-  @keyframes cinta { to { translate: -50% 0; } }
   .pausa {
-    padding: 0.45rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.7rem;
     border: 1px solid var(--color-linea);
     border-radius: 999px;
     background: transparent;
@@ -991,6 +1013,21 @@
     cursor: pointer;
   }
   @media (hover: hover) and (pointer: fine) { .pausa:hover { border-color: var(--color-texto); color: var(--color-texto); } }
+  /* Ícono de pausa o play: los dos están apilados y se cruzan al cambiar */
+  .pausa-icono { display: grid; inline-size: 1.05em; block-size: 1.05em; }
+  .pausa-icono svg {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: currentColor;
+    transition: opacity 0.2s ease, scale 0.28s var(--ease-out), rotate 0.28s var(--ease-out);
+  }
+  .pausa-play, .pausa--detenida .pausa-barras { opacity: 0; scale: 0.4; rotate: -90deg; }
+  .pausa--detenida .pausa-play { opacity: 1; scale: 1; rotate: 0deg; }
+  @media (prefers-reduced-motion: reduce) {
+    .pausa-icono svg { transition: opacity 0.15s ease; }
+    .pausa-play, .pausa--detenida .pausa-barras, .pausa--detenida .pausa-play { scale: 1; rotate: 0deg; }
+  }
 
   /* --- Páginas web: laboratorio ---
      Una página de muestra que cambia con lo que elige el visitante. Estilo en borrador:
@@ -1787,12 +1824,21 @@
     margin: 0;
     block-size: min(62svh, 38rem);
   }
-  /* El 3D vive en la diapositiva 3D actual (lo mueve js/sitio.js); antes de eso no ocupa lugar */
-  .escenario > .escenario-3d { display: none; }
-  .escenario-3d { display: grid; inline-size: 100%; block-size: 100%; min-block-size: 0; }
-  .escenario-pie {
+  /* El 3D queda fijo arriba de la pista (las diapositivas 3D están vacías): al pasar entre
+     dos vistas 3D el modelo no se mueve de lugar, solo anima el cambio de vista */
+  .escenario-3d {
     position: relative;
     z-index: 1;
+    grid-row: 1;
+    grid-column: 1;
+    display: grid;
+    min-block-size: 0;
+    padding-block-end: 2.5rem;
+  }
+  .escenario:not([data-tipo="3d"]) .escenario-3d { pointer-events: none; }
+  .escenario-pie {
+    position: relative;
+    z-index: 2;
     grid-row: 1;
     grid-column: 1;
     align-self: end;
@@ -1838,8 +1884,6 @@
   }
   .diapo[data-tipo="3d"] { padding: 0; }
   .diapo > * { max-inline-size: 100%; max-block-size: 100%; min-block-size: 0; }
-  /* En la diapositiva 3D, el modelo deja lugar abajo para la leyenda y los botones de giro */
-  .diapo .escenario-3d { padding-block-end: 2.5rem; }
 
   .carrusel-nav { display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
   .carrusel-flecha {
