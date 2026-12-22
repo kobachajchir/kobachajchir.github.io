@@ -25,13 +25,7 @@
     font-family: var(--fuente-texto);
   }
   main { display: grid; gap: 1.25rem; max-inline-size: 34rem; }
-  .codigo {
-    margin: 0;
-    font-family: var(--fuente-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.2em;
-    color: var(--color-texto-suave);
-  }
+  .codigo { font-family: var(--fuente-mono); font-size: 0.9em; }
   h1 {
     margin: 0;
     font-size: clamp(2.25rem, 1.2rem + 5vw, 4rem);
@@ -65,9 +59,8 @@
 </head>
 <body>
   <main>
-    <p class="codigo">ERROR 404</p>
     <h1>Esta página no existe<span>.</span></h1>
-    <p>Puede que el link esté mal escrito o que la página se haya movido. Todo el portfolio está en la página principal.</p>
+    <p><span class="codigo">Error 404.</span> Puede que el link esté mal escrito o que la página se haya movido. Todo el portfolio está en la página principal.</p>
     <a href="/">Ir al portfolio <span aria-hidden="true">→</span></a>
   </main>
 </body>
