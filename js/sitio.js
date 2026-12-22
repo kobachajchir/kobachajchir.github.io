@@ -20,6 +20,10 @@ const enIntro = () => documento.classList.contains('con-intro');
     pista.append(copia);
   };
   cinta.classList.add('cinta--animada');
+  // Animada, la cinta se desplaza: se puede enfocar y mover con las flechas
+  cinta.tabIndex = 0;
+  cinta.setAttribute('role', 'region');
+  cinta.setAttribute('aria-label', 'Tecnologías: se mueve con las flechas');
   // La animación corre la mitad de la pista: cada mitad tiene que cubrir la pantalla entera.
   // Se rearma al cambiar de perfil, porque cada perfil muestra otras tecnologías.
   const armar = () => {
@@ -96,6 +100,7 @@ const enIntro = () => documento.classList.contains('con-intro');
   }, { passive: true });
   // El gesto de la persona pausa en el acto, antes de que el avance automático lo pise
   cinta.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) detener(); }, { passive: true });
+  cinta.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') detener(); });
   let toque = null;
   cinta.addEventListener('touchstart', (e) => { toque = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   cinta.addEventListener('touchmove', (e) => {
@@ -231,6 +236,8 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
   let bloqueada = false;
   let quieta;
   let acumulado = 0;
+  let ultimaRueda = -Infinity;
+  let gestoEnLab = false;
   addEventListener('wheel', (e) => {
     if (!puedeDeslizar() || e.ctrlKey) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
@@ -238,8 +245,17 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
     const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? altoVista() : 1);
     const dir = Math.sign(delta);
     if (!dir) return;
-    // La página de muestra del laboratorio tiene su propio scroll: baja adentro hasta su borde
-    const interno = e.target.closest?.('.lab-sitio');
+    // La página de muestra del laboratorio tiene su propio scroll: baja adentro hasta su borde.
+    // Solo si el gesto empezó sobre la muestra y se ve entera: si la rueda venía pasando
+    // secciones y el mouse cae encima, la página sigue de largo.
+    const nuevoGesto = e.timeStamp - ultimaRueda > 220;
+    ultimaRueda = e.timeStamp;
+    let interno = e.target.closest?.('.lab-sitio');
+    if (nuevoGesto) gestoEnLab = !!interno;
+    if (interno) {
+      const r = interno.getBoundingClientRect();
+      if (!gestoEnLab || r.top < -2 || r.bottom > altoVista() + 2) interno = null;
+    }
     if (interno && (dir > 0 ? interno.scrollTop + interno.clientHeight < interno.scrollHeight - 1 : interno.scrollTop > 0)) return;
     const i = indiceBase();
     // En una sección más alta que la pantalla se baja libre hasta llegar al borde
@@ -302,6 +318,17 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
   }, { passive: true });
   addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') deslizar.cancelar(); }, { passive: true });
 
+  // Momento del último foco puesto con Tab, para no esconder lo enfocado al acomodar.
+  // Tab frena el deslizamiento en curso: si no, le gana al scroll que lleva el foco a la vista.
+  let focoTeclado = -Infinity;
+  let tabEn = -Infinity;
+  addEventListener('keydown', (e) => { if (e.key === 'Tab') tabEn = performance.now(); }, true);
+  document.addEventListener('focusin', () => {
+    if (performance.now() - tabEn > 150) return;
+    focoTeclado = performance.now();
+    deslizar.cancelar();
+  });
+
   function acomodar() {
     if (!puedeDeslizar() || deslizar.activo || tocando) return;
     const impulso = envion;
@@ -319,7 +346,19 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
         const avance = (y - fin) / (proxima - fin);
         const rapido = impulso !== 0 && impulso === dir;
         const umbral = dir > 0 ? (rapido ? 0.02 : 0.18) : dir < 0 ? (rapido ? 0.98 : 0.82) : 0.5;
-        deslizar.a(avance > umbral ? proxima : fin);
+        let elegido = avance > umbral ? proxima : fin;
+        // Si el scroll lo hizo el foco del teclado, se acomoda donde el elemento enfocado siga a la vista
+        const enfocado = document.activeElement;
+        if (performance.now() - focoTeclado < 1000 && enfocado && enfocado !== document.body) {
+          const r = enfocado.getBoundingClientRect();
+          const visible = (c) => r.top + y >= c - 1 && r.bottom + y <= c + altoVista() + 1;
+          if (!visible(elegido)) {
+            const otro = elegido === fin ? proxima : fin;
+            if (!visible(otro)) return;
+            elegido = otro;
+          }
+        }
+        deslizar.a(elegido);
         return;
       }
     }
@@ -367,13 +406,15 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
 
 /* ---------- Selector lateral ----------
    Marca la sección actual. Queda fijo a la derecha. */
+const pantallaBaja = matchMedia('(orientation: landscape) and (height < 30rem)');
 const actualizarRiel = () => {
   const actual = seccionActual();
   todosLosEnlaces.forEach((a) => a.setAttribute('aria-current', a === enlacesRiel[actual] ? 'true' : 'false'));
   // La flecha de la sección al frente vuelve a empujar cada vez que se llega
   secciones.forEach((s, i) => s.classList.toggle('pantalla--actual', i === actual));
-  // En la portada el índice queda abierto, con los nombres a la vista; después se cierra solo
-  riel.classList.toggle('riel--abierto', actual === 0);
+  // En la portada el índice queda abierto, con los nombres a la vista; después se cierra solo.
+  // En una pantalla baja (teléfono acostado) queda cerrado para no tapar la portada.
+  riel.classList.toggle('riel--abierto', actual === 0 && !pantallaBaja.matches);
 };
 
 {

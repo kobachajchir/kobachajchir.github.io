@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Página no encontrada — Koba Chajchir</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f5efe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e16" media="(prefers-color-scheme: dark)">
+<!-- Rutas absolutas: GitHub Pages muestra esta página en cualquier dirección que no existe -->
+<link rel="stylesheet" href="/css/fuentes.css">
+<link rel="stylesheet" href="/css/tema.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-block-size: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.5rem;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: var(--fuente-texto);
+  }
+  main { display: grid; gap: 1.25rem; max-inline-size: 34rem; }
+  .codigo {
+    margin: 0;
+    font-family: var(--fuente-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--color-texto-suave);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 1.2rem + 5vw, 4rem);
+    font-weight: var(--peso-titulo);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  h1 span { color: var(--color-acento); }
+  p { margin: 0; color: var(--color-texto-suave); text-wrap: pretty; }
+  a {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: var(--color-acento);
+    color: var(--color-tinta);
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.2s ease, scale 0.16s ease-out;
+  }
+  a:active { scale: 0.97; }
+  a:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover { background: var(--color-acento-claro); color: light-dark(#fff, var(--color-tinta)); }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <p class="codigo">ERROR 404</p>
+    <h1>Esta página no existe<span>.</span></h1>
+    <p>Puede que el link esté mal escrito o que la página se haya movido. Todo el portfolio está en la página principal.</p>
+    <a href="/">Ir al portfolio <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>
