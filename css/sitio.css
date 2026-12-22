@@ -731,6 +731,8 @@
     inline-size: calc(var(--ancho-tarjeta) + 2.5rem);
     aspect-ratio: 4 / 5.2;
     perspective: 1200px;
+    /* Por delante del degradé de la cabecera (z-index 30), para que no las tape arriba */
+    z-index: 31;
   }
   .tarjeta {
     grid-area: 1 / 1;
