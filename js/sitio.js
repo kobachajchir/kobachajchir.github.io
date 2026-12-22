@@ -511,7 +511,9 @@ const actualizarRiel = () => {
   };
   tarjetas.addEventListener('pointerup', soltar);
   tarjetas.addEventListener('pointercancel', soltar);
-  tarjetas.addEventListener('lostpointercapture', soltar);
+  // Solo cuenta la captura de las tarjetas: al tomarla, el dedo deja la de la foto, y ese aviso
+  // llega hasta acá desde adentro; si se lo tomara como soltar, el arrastre se cortaría al empezar
+  tarjetas.addEventListener('lostpointercapture', (e) => { if (e.target === tarjetas) soltar(); });
   // GitHub abre su enlace solo cuando está adelante; si está atrás, tocarla la trae al frente
   tarjetas.querySelector('.tarjeta-github').addEventListener('click', (e) => {
     if (recienArrastrada) { e.preventDefault(); return; }
