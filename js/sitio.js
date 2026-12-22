@@ -27,16 +27,22 @@ const enIntro = () => documento.classList.contains('con-intro');
     const mitades = Math.max(1, Math.ceil(innerWidth * 1.1 / Math.max(lista.scrollWidth, 1)));
     for (let i = 1; i < mitades * 2; i++) copiar();
   };
+  // La mitad de la pista se mide al armarla, no en cada cuadro
+  let anchoMitad = 0;
+  const medir = () => { anchoMitad = pista.scrollWidth / 2; };
   armar();
-  document.addEventListener('perfil', armar);
+  medir();
+  document.addEventListener('perfil', () => { armar(); medir(); });
+  addEventListener('resize', medir);
 
   /* La cinta es un carril con scroll: avanza sola y además se puede deslizar a mano
      (dedo, trackpad o arrastrando con el mouse). Si la persona la mueve o abre un nombre,
      queda en pausa y el botón pasa a "Reanudar"; al reanudar se cierran los nombres. */
-  let pausada = false;
+  // Con movimiento reducido la cinta queda quieta (y el CSS esconde el botón)
+  let pausada = reducido.matches;
   let posicion = 0;
   let puesto = 0;
-  const mitad = () => pista.scrollWidth / 2;
+  const mitad = () => anchoMitad;
   const rotularPausa = () => {
     pausa.classList.toggle('pausa--detenida', pausada);
     pausa.querySelector('.pausa-texto').textContent = pausada ? 'Reanudar la cinta' : 'Pausar la cinta';
@@ -50,23 +56,35 @@ const enIntro = () => documento.classList.contains('con-intro');
     pausada = false;
     pista.querySelectorAll('.tec--abierta').forEach((t) => t.classList.remove('tec--abierta'));
     rotularPausa();
+    seguir();
   };
   pausa.addEventListener('click', () => (pausada ? reanudar() : detener()));
+  rotularPausa();
+  reducido.addEventListener('change', () => (reducido.matches ? detener() : reanudar()));
 
-  let previo = performance.now();
+  // El avance solo corre mientras la cinta está en pantalla, sin pausa y con la pestaña a la vista
+  let aLaVista = false;
+  let corriendo = false;
+  let previo = 0;
   const avanzar = (ahora) => {
+    if (pausada || !aLaVista || document.hidden) { corriendo = false; return; }
     const dt = Math.min(ahora - previo, 50);
     previo = ahora;
     // Misma velocidad que tenía la animación: media pista cada 70 s
-    if (!pausada && !reducido.matches && !document.hidden) {
-      posicion += mitad() / 70000 * dt;
-      cinta.scrollLeft = posicion;
-      // El navegador redondea el scroll a píxeles: se guarda lo que quedó para no confundirlo con la persona
-      puesto = cinta.scrollLeft;
-    }
+    posicion += mitad() / 70000 * dt;
+    cinta.scrollLeft = posicion;
+    // El navegador redondea el scroll a píxeles: se guarda lo que quedó para no confundirlo con la persona
+    puesto = cinta.scrollLeft;
     requestAnimationFrame(avanzar);
   };
-  requestAnimationFrame(avanzar);
+  function seguir() {
+    if (corriendo || pausada || !aLaVista || document.hidden) return;
+    corriendo = true;
+    previo = performance.now();
+    requestAnimationFrame(avanzar);
+  }
+  new IntersectionObserver(([e]) => { aLaVista = e.isIntersecting; seguir(); }).observe(cinta);
+  document.addEventListener('visibilitychange', seguir);
   cinta.addEventListener('scroll', () => {
     // Un scroll que no puso el código lo hizo la persona: la cinta se pausa
     if (Math.abs(cinta.scrollLeft - puesto) > 1) detener();
@@ -261,12 +279,33 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
   // Toque, barra de desplazamiento y flechas: al terminar, se acomoda en la sección más cercana
   let tocando = false;
   let yInicio = scrollY;
-  addEventListener('touchstart', () => { tocando = true; deslizar.cancelar(); yInicio = scrollY; }, { passive: true });
-  addEventListener('touchend', () => { tocando = false; }, { passive: true });
+  // Velocidad del dedo al soltar: un deslizamiento rápido pasa de sección aunque recorra poco
+  let dedo = null;
+  let envion = 0;
+  addEventListener('touchstart', (e) => {
+    tocando = true; deslizar.cancelar(); yInicio = scrollY;
+    dedo = { y: e.touches[0].clientY, t: e.timeStamp, v: 0 };
+    envion = 0;
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!dedo) return;
+    const y = e.touches[0].clientY;
+    const dt = e.timeStamp - dedo.t;
+    if (dt > 0) dedo.v = (dedo.y - y) / dt; // px/ms, positivo hacia abajo
+    dedo.y = y; dedo.t = e.timeStamp;
+  }, { passive: true });
+  addEventListener('touchend', (e) => {
+    tocando = false;
+    // Si el dedo quedó quieto antes de soltar, no hay envión
+    if (dedo && e.timeStamp - dedo.t < 100 && Math.abs(dedo.v) > 0.5) envion = Math.sign(dedo.v);
+    dedo = null;
+  }, { passive: true });
   addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') deslizar.cancelar(); }, { passive: true });
 
   function acomodar() {
     if (!puedeDeslizar() || deslizar.activo || tocando) return;
+    const impulso = envion;
+    envion = 0;
     const y = scrollY;
     const dir = Math.sign(y - yInicio);
     yInicio = y;
@@ -278,7 +317,8 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
       if (y <= fin + 1) return; // adentro de la sección: no hay nada que acomodar
       if (y < proxima - 1) {
         const avance = (y - fin) / (proxima - fin);
-        const umbral = dir > 0 ? 0.18 : dir < 0 ? 0.82 : 0.5;
+        const rapido = impulso !== 0 && impulso === dir;
+        const umbral = dir > 0 ? (rapido ? 0.02 : 0.18) : dir < 0 ? (rapido ? 0.98 : 0.82) : 0.5;
         deslizar.a(avance > umbral ? proxima : fin);
         return;
       }
@@ -304,13 +344,22 @@ const puedeDeslizar = () => !enIntro() && !reducido.matches && !document.querySe
   });
 
   // Al cambiar el tamaño de la ventana, la sección actual vuelve a su lugar
+  // En el teléfono, mostrar u ocultar la barra del navegador cambia solo el alto: ahí no se mueve nada.
+  // Solo un cambio de ancho (girar el teléfono, achicar la ventana) reacomoda la sección actual.
   let pantallaActual = 0;
-  addEventListener('scrollend', () => { if (!deslizar.activo) pantallaActual = seccionActual(); });
+  const anotarPantalla = () => { if (!deslizar.activo) pantallaActual = seccionActual(); };
+  if ('onscrollend' in window) addEventListener('scrollend', anotarPantalla);
+  else {
+    let esperaPantalla;
+    addEventListener('scroll', () => { clearTimeout(esperaPantalla); esperaPantalla = setTimeout(anotarPantalla, 140); }, { passive: true });
+  }
+  let anchoPrevio = innerWidth;
   let esperaResize;
   addEventListener('resize', () => {
     clearTimeout(esperaResize);
     esperaResize = setTimeout(() => {
-      if (!enIntro()) scrollTo({ top: arriba(secciones[pantallaActual]), behavior: 'instant' });
+      if (innerWidth !== anchoPrevio && !enIntro()) scrollTo({ top: arriba(secciones[pantallaActual]), behavior: 'instant' });
+      anchoPrevio = innerWidth;
       actualizarRiel();
     }, 120);
   });

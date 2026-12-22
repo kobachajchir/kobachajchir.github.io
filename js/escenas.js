@@ -806,9 +806,17 @@ async function escenaPerfil(figura) {
 }
 
 const escenas = { robotica2: escenaRobotica, placa: escenaPlaca, proyectos: escenaProyectos, lab: escenaLab, perfil: escenaPerfil };
-for (const figura of document.querySelectorAll('[data-escena]')) {
-  escenas[figura.dataset.escena]?.(figura).catch((e) => {
-    console.error(e);
-    mostrarError(figura);
-  });
-}
+// Cada escena se arma cuando su figura está por verse: una sección oculta por el perfil
+// (display: none) nunca se cruza con la pantalla, así que sus modelos no se descargan
+const arrancar = new IntersectionObserver((entradas) => {
+  for (const entrada of entradas) {
+    if (!entrada.isIntersecting) continue;
+    const figura = entrada.target;
+    arrancar.unobserve(figura);
+    escenas[figura.dataset.escena]?.(figura).catch((e) => {
+      console.error(e);
+      mostrarError(figura);
+    });
+  }
+}, { rootMargin: '100% 0px' });
+document.querySelectorAll('[data-escena]').forEach((figura) => arrancar.observe(figura));

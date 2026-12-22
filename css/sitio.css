@@ -1200,6 +1200,8 @@
     scrollbar-color: color-mix(in srgb, var(--l-tinta) 30%, transparent) transparent;
     font-family: var(--l-fuente);
   }
+  /* Con el dedo, al llegar al final de la muestra el gesto sigue con la página: si no, el dedo queda atrapado */
+  @media (pointer: coarse) { .lab-sitio { overscroll-behavior: auto; } }
   .lab-sitio:focus-visible { outline: 2px solid var(--l-acento); outline-offset: -2px; }
   .lab-progreso {
     position: sticky;
@@ -2279,8 +2281,12 @@
     color: var(--color-texto);
     box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
+  /* Con el diálogo abierto, el scroll no pasa a la página de abajo */
+  .acceso:modal { overscroll-behavior: contain; }
   /* Fondo desenfocado, como el buscador de Radal */
   .acceso::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background: rgb(3 6 12 / 0.35);
     -webkit-backdrop-filter: blur(24px) saturate(1.2);
     backdrop-filter: blur(24px) saturate(1.2);
