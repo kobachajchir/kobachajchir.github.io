@@ -1583,6 +1583,8 @@
     color: var(--color-texto-suave);
   }
   .cargado .visor-estado { display: none; }
+  /* El escenario de proyectos solo avisa la carga cuando muestra una diapositiva 3D: con capturas o videos no hay modelo */
+  .escenario:not([data-tipo="3d"]) .visor-estado { display: none; }
   .visor figcaption, .escenario-pie {
     position: absolute;
     inset-inline: 0;
