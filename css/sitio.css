@@ -1497,8 +1497,27 @@
     white-space: nowrap;
   }
   .caso-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
-  .caso-pie p { margin: 0; max-inline-size: 34rem; color: var(--color-texto-suave); font-size: 0.92rem; }
+  .caso-pie p { flex: 1 1 14rem; margin: 0; max-inline-size: 30rem; color: var(--color-texto-suave); font-size: 0.92rem; }
   .caso-pie p a { color: var(--color-texto); text-decoration-color: var(--color-acento); text-underline-offset: 0.15em; }
+  .caso-botones { display: flex; flex-wrap: wrap; gap: 0.6rem; flex: 0 1 auto; }
+  /* Probar el bot real: secundario al pedido principal, con el ícono de WhatsApp en su verde */
+  .boton-probar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.8rem 1.2rem;
+    border: 1px solid var(--color-linea);
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: scale 0.16s var(--ease-out), border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .boton-probar svg { inline-size: 1.2rem; block-size: 1.2rem; flex: none; fill: #25d366; }
+  .boton-probar:active { scale: 0.97; }
+  .boton-probar:focus-visible { outline: 2px solid var(--color-texto); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .boton-probar:hover { border-color: #25d366; background: color-mix(in srgb, #25d366 10%, transparent); }
+  }
 
   /* El teléfono con la charla */
   .ia-demo { display: grid; gap: 0.9rem; justify-items: center; margin: 0; }
