@@ -1433,6 +1433,70 @@
     .boton-ia:hover span { translate: 0.25em 0; }
   }
 
+  /* --- Caso real: el bot de Radal ---
+     Encabezado, los dos modos lado a lado, la medición con números grandes y el pedido. */
+  .caso-grilla { display: grid; gap: clamp(1rem, 2.6vh, 1.75rem); }
+  .caso-grilla .encabezado { max-inline-size: 48rem; }
+  .caso-perfiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.75rem; }
+  .caso-perfil {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+    box-shadow: inset 0 0 0 1px var(--color-linea);
+  }
+  .caso-perfil h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0; font-size: 1.05rem; font-weight: 750; }
+  .caso-chip {
+    order: 1;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-acento) 10%, transparent);
+    color: var(--color-acento-claro);
+    font-family: var(--fuente-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+  .caso-perfil ul { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+  .caso-perfil li {
+    position: relative;
+    padding-inline-start: 1.2rem;
+    color: var(--color-texto-suave);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .caso-perfil li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.55em;
+    inset-inline-start: 0.2rem;
+    inline-size: 0.4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-acento);
+  }
+  .caso-medicion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem clamp(1rem, 3vw, 2.5rem);
+    padding-block: clamp(0.8rem, 2vh, 1.2rem);
+    border-block: 1px solid var(--color-linea);
+  }
+  @media (width < 60rem) { .caso-medicion { grid-template-columns: 1fr; } }
+  .caso-medicion-texto { margin: 0; color: var(--color-texto-suave); font-size: 0.9rem; line-height: 1.45; }
+  .caso-medicion-texto b { color: var(--color-texto); }
+  .caso-numeros { display: flex; flex-wrap: wrap; gap: 0.75rem clamp(1rem, 3vw, 2.25rem); margin: 0; }
+  .caso-numeros div { display: grid; gap: 0.15rem; }
+  .caso-numeros dt { color: var(--color-texto-suave); font-size: 0.78rem; }
+  .caso-numeros dd { display: flex; align-items: baseline; gap: 0.35rem; margin: 0; font-size: 0.95rem; white-space: nowrap; }
+  .caso-numeros dd b { font-size: clamp(1.4rem, 1rem + 1.2vw, 1.9rem); font-weight: var(--peso-titulo); letter-spacing: -0.02em; color: var(--color-acento-claro); }
+  .caso-antes { color: var(--color-texto-suave); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); }
+  .caso-numeros small { color: var(--color-texto-suave); font-size: 0.75rem; }
+  .caso-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  .caso-pie p { margin: 0; max-inline-size: 34rem; color: var(--color-texto-suave); font-size: 0.92rem; }
+
   /* El teléfono con la charla */
   .ia-demo { display: grid; gap: 0.9rem; justify-items: center; margin: 0; }
   .ia-telefono {

@@ -68,11 +68,11 @@
 </script>
 <!-- Fuentes servidas desde el propio sitio: sin conexión a otro dominio ni datos de la visita a terceros -->
 <link rel="preload" href="fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fuentes.css?v=b7e404f2cd">
-<link rel="stylesheet" href="css/tema.css?v=b7e404f2cd">
-<link rel="stylesheet" href="css/sitio.css?v=b7e404f2cd">
-<script defer src="js/intro.js?v=b7e404f2cd"></script>
-<script defer src="js/sitio.js?v=b7e404f2cd"></script>
+<link rel="stylesheet" href="css/fuentes.css?v=015d5c5254">
+<link rel="stylesheet" href="css/tema.css?v=015d5c5254">
+<link rel="stylesheet" href="css/sitio.css?v=015d5c5254">
+<script defer src="js/intro.js?v=015d5c5254"></script>
+<script defer src="js/sitio.js?v=015d5c5254"></script>
 </head>
 <body>
 
@@ -136,6 +136,7 @@
       <li><a href="#programacion"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> Programación</span></span></a></li>
       <li data-solo="prog"><a href="#paginas-web"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> Páginas web</span></span></a></li>
       <li data-solo="prog"><a href="#ia"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> IA</span></span></a></li>
+      <li data-solo="prog"><a href="#caso-radal"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> Bot de Radal</span></span></a></li>
       <li data-solo="ing"><a href="#diseno-3d"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> 3D</span></span></a></li>
       <li data-solo="ing"><a href="#electronica"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> Electrónica</span></span></a></li>
       <li><a href="#proyectos"><span class="riel-punto" aria-hidden="true"></span><span class="riel-texto"><span><span class="riel-num"></span> Proyectos</span></span></a></li>
@@ -517,6 +518,57 @@
             <span>Ejemplo de conversación</span>
           </figcaption>
         </figure>
+      </div>
+
+      <a class="bajar" href="#caso-radal">
+        <span>Seguir: el bot de Radal</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+      </a>
+    </section>
+
+    <!-- Caso real: qué hace el bot de WhatsApp de Radal y cómo se midió -->
+    <section class="pantalla caso" id="caso-radal" data-solo="prog" tabindex="-1" aria-labelledby="titulo-caso" data-lado="der">
+      <div class="contenedor caso-grilla">
+        <div class="encabezado entrar">
+          <p class="rotulo"><span class="num-seccion"></span> — Caso real</p>
+          <h2 id="titulo-caso">El bot de WhatsApp de Radal</h2>
+          <p class="bajada">Radal vende baterías. Su WhatsApp lo atiende un asistente con IA conectado al sistema del local: precios, stock, clientes, ventas y garantías reales. Entiende audios y, si le hablan por audio, contesta con voz.</p>
+        </div>
+
+        <div class="caso-perfiles">
+          <section class="caso-perfil entrar" style="--i: 1" aria-labelledby="caso-clientes">
+            <h3 id="caso-clientes"><span class="caso-chip">Modo vendedor</span>Para los clientes</h3>
+            <ul>
+              <li>Busca la batería justa para cada auto o moto y da precio y disponibilidad.</li>
+              <li>Arma presupuestos en PDF, toma reservas con seña y pasa los datos de pago.</li>
+              <li>Pide la compra y cierra cada charla con un paso concreto.</li>
+              <li>Reclamos, descuentos o pedidos grandes: se los pasa al equipo con un resumen.</li>
+            </ul>
+          </section>
+          <section class="caso-perfil entrar" style="--i: 2" aria-labelledby="caso-equipo">
+            <h3 id="caso-equipo"><span class="caso-chip">Modo asistente</span>Para el equipo</h3>
+            <ul>
+              <li>Consulta stock, clientes, ventas y garantías desde el teléfono, como a un compañero.</li>
+              <li>Encuentra de quién es una batería vendida a partir de su número de serie.</li>
+              <li>Cambia precios por monto o porcentaje, y siempre pide confirmación antes.</li>
+              <li>Agenda recordatorios y programa avisos de turnos, controles y cumpleaños.</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="caso-medicion entrar" style="--i: 3">
+          <p class="caso-medicion-texto"><b>Probado antes de salir.</b> Un modelo hace de cliente con 15 personalidades distintas y otro califica cada charla. Primera versión contra la que hoy está publicada:</p>
+          <dl class="caso-numeros">
+            <div><dt>Puntaje de las charlas</dt><dd><span class="sr-only">antes </span><span class="caso-antes">3,1</span><span aria-hidden="true">→</span><span class="sr-only">, ahora </span><b>8,3</b><small>de 10</small></dd></div>
+            <div><dt>Pide la compra</dt><dd><span class="sr-only">antes </span><span class="caso-antes">1,2</span><span aria-hidden="true">→</span><span class="sr-only">, ahora </span><b>8,0</b><small>de 10</small></dd></div>
+            <div><dt>Charlas con fallas graves</dt><dd><span class="sr-only">antes </span><span class="caso-antes">86%</span><span aria-hidden="true">→</span><span class="sr-only">, ahora </span><b>3 a 10%</b></dd></div>
+          </dl>
+        </div>
+
+        <div class="caso-pie entrar" style="--i: 4">
+          <p>El motor no depende del rubro: cada empresa suma sus perfiles, sus datos y sus herramientas.</p>
+          <a class="boton-ia" href="#contacto">Quiero uno para mi empresa <span aria-hidden="true">→</span></a>
+        </div>
       </div>
 
       <a class="bajar" href="#proyectos">
