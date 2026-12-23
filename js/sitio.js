@@ -936,3 +936,56 @@ function cargar3D() {
     window.reproducirIntro?.('dev');
   });
 }
+
+/* ---------- Copiar el mail ---------- */
+{
+  // El botón declara qué copia con command/commandfor; donde el navegador todavía no tiene
+  // Invoker Commands, un click hace lo mismo. Solo uno de los dos caminos queda activo.
+  const timers = new WeakMap();
+  let ultimoMensaje = '';
+
+  function avisar(boton, ok) {
+    const aviso = boton.nextElementSibling;
+    clearTimeout(timers.get(boton));
+    boton.removeAttribute('data-copiado');
+    aviso.textContent = '';
+    if (ok) boton.setAttribute('data-copiado', '');
+    // A la derecha si entra antes del riel lateral; si no, arriba del botón
+    const lugar = document.documentElement.clientWidth - 56 - boton.getBoundingClientRect().right;
+    aviso.dataset.lado = lugar < 160 ? 'arriba' : '';
+    let mensaje = ok ? 'Mail copiado' : 'No se pudo copiar';
+    // VoiceOver no repite un mensaje igual al anterior: un espacio duro lo hace distinto
+    if (mensaje === ultimoMensaje) mensaje += '\u00A0';
+    ultimoMensaje = mensaje;
+    requestAnimationFrame(() => { aviso.textContent = mensaje; });
+    timers.set(boton, setTimeout(() => {
+      boton.removeAttribute('data-copiado');
+      aviso.textContent = '';
+    }, 2000));
+  }
+
+  async function copiarTexto(boton, destino) {
+    const texto = destino.innerText.trim();
+    if (!texto) return;
+    try {
+      await navigator.clipboard.writeText(texto);
+      avisar(boton, true);
+    } catch {
+      avisar(boton, false);
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    // Los eventos command no burbujean: se escuchan en captura
+    document.addEventListener('command', (e) => {
+      if (e.command === '--copiar') copiarTexto(e.source, e.target);
+    }, true);
+  } else {
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
+      const boton = e.target.closest('button[command="--copiar"]');
+      const destino = boton && document.getElementById(boton.getAttribute('commandfor'));
+      if (destino) copiarTexto(boton, destino);
+    });
+  }
+}
