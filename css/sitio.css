@@ -1433,8 +1433,8 @@
     .boton-ia:hover span { translate: 0.25em 0; }
   }
 
-  /* --- Caso real: el bot de Radal ---
-     Encabezado, los dos modos lado a lado, la medición con números grandes y el pedido. */
+  /* --- Bot de WhatsApp para cualquier negocio ---
+     Encabezado, los dos modos lado a lado, lo que incluye y el pedido. */
   .caso-grilla { display: grid; gap: clamp(1rem, 2.6vh, 1.75rem); }
   .caso-grilla .encabezado { max-inline-size: 48rem; }
   .caso-perfiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.75rem; }
@@ -1487,15 +1487,18 @@
   @media (width < 60rem) { .caso-medicion { grid-template-columns: 1fr; } }
   .caso-medicion-texto { margin: 0; color: var(--color-texto-suave); font-size: 0.9rem; line-height: 1.45; }
   .caso-medicion-texto b { color: var(--color-texto); }
-  .caso-numeros { display: flex; flex-wrap: wrap; gap: 0.75rem clamp(1rem, 3vw, 2.25rem); margin: 0; }
-  .caso-numeros div { display: grid; gap: 0.15rem; }
-  .caso-numeros dt { color: var(--color-texto-suave); font-size: 0.78rem; }
-  .caso-numeros dd { display: flex; align-items: baseline; gap: 0.35rem; margin: 0; font-size: 0.95rem; white-space: nowrap; }
-  .caso-numeros dd b { font-size: clamp(1.4rem, 1rem + 1.2vw, 1.9rem); font-weight: var(--peso-titulo); letter-spacing: -0.02em; color: var(--color-acento-claro); }
-  .caso-antes { color: var(--color-texto-suave); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); }
-  .caso-numeros small { color: var(--color-texto-suave); font-size: 0.75rem; }
+  .caso-extras { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; max-inline-size: 34rem; }
+  .caso-extras li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--color-linea);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
   .caso-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
   .caso-pie p { margin: 0; max-inline-size: 34rem; color: var(--color-texto-suave); font-size: 0.92rem; }
+  .caso-pie p a { color: var(--color-texto); text-decoration-color: var(--color-acento); text-underline-offset: 0.15em; }
 
   /* El teléfono con la charla */
   .ia-demo { display: grid; gap: 0.9rem; justify-items: center; margin: 0; }
